@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; width: 1200px; height: 675px; overflow: hidden; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
+    color: #15181a;
+    background: #f3f0e8;
+  }
+  .cover {
+    position: relative;
+    display: flex;
+    width: 1200px;
+    height: 675px;
+    padding: 58px 64px 48px;
+    background:
+      radial-gradient(900px 500px at 88% 8%, rgba(23, 107, 85, 0.13), transparent 60%),
+      radial-gradient(700px 500px at 4% 94%, rgba(179, 58, 43, 0.08), transparent 60%),
+      #f3f0e8;
+  }
+  .cover::before {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(37, 31, 20, 0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(37, 31, 20, 0.035) 1px, transparent 1px);
+    background-size: 36px 36px;
+    content: "";
+    mask-image: linear-gradient(90deg, #000, transparent 70%);
+  }
+  .left {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    width: 53%;
+    flex-direction: column;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: Georgia, "Songti SC", "SimSun", serif;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .mark {
+    position: relative;
+    display: inline-block;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: #15181a;
+  }
+  .mark::before,
+  .mark::after {
+    position: absolute;
+    background: #fffdf8;
+    content: "";
+  }
+  .mark::before { top: 8px; left: 8px; width: 12px; height: 3px; border-radius: 99px; }
+  .mark::after { top: 15px; left: 8px; width: 8px; height: 3px; border-radius: 99px; }
+  .brand small {
+    color: #625c51;
+    font-family: "Microsoft YaHei", sans-serif;
+    font-size: 10px;
+    font-weight: 400;
+    letter-spacing: 0;
+  }
+  .eyebrow {
+    margin-top: 64px;
+    color: #176b55;
+    font-family: "Cascadia Code", Consolas, monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+  }
+  h1 {
+    margin: 14px 0 0;
+    font-family: Georgia, "Songti SC", "SimSun", serif;
+    font-size: 72px;
+    font-weight: 500;
+    letter-spacing: -0.045em;
+    line-height: 1.06;
+  }
+  h1 em {
+    color: #176b55;
+    font-style: normal;
+    background: linear-gradient(transparent 64%, rgba(23, 107, 85, 0.16) 64%);
+  }
+  .lede {
+    margin: 20px 0 0;
+    color: #343a3a;
+    font-size: 17px;
+    line-height: 1.6;
+  }
+  .chips {
+    display: flex;
+    gap: 8px;
+    margin-top: 26px;
+  }
+  .chip {
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .chip.red { background: #f7e5df; color: #b33a2b; }
+  .chip.amber { background: #f8ecd7; color: #855611; }
+  .chip.green { background: #e1f1e9; color: #176b55; }
+  .foot {
+    margin-top: auto;
+    color: #625c51;
+    font-size: 11px;
+    letter-spacing: 0.02em;
+  }
+  .right {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    width: 47%;
+    flex-direction: column;
+    justify-content: center;
+    padding-left: 28px;
+  }
+  .card {
+    border: 1px solid #ded6c7;
+    border-radius: 18px;
+    padding: 18px 20px 16px;
+    background: rgba(255, 253, 248, 0.93);
+    box-shadow: 0 24px 50px rgba(37, 31, 20, 0.14);
+    transform: rotate(-1.4deg);
+  }
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #ded6c7;
+    padding-bottom: 10px;
+    color: #625c51;
+    font-family: "Cascadia Code", Consolas, monospace;
+    font-size: 9px;
+    letter-spacing: 0.08em;
+  }
+  .live {
+    border-radius: 999px;
+    padding: 3px 7px;
+    background: #e1f1e9;
+    color: #176b55;
+    font-weight: 700;
+  }
+  .row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    border-bottom: 1px solid #efe8da;
+    padding: 13px 0;
+  }
+  .row:last-of-type { border-bottom: 0; }
+  .idx {
+    color: #75705f;
+    font-family: "Cascadia Code", Consolas, monospace;
+    font-size: 9px;
+    line-height: 1.8;
+  }
+  .row strong {
+    display: block;
+    font-family: Georgia, "Songti SC", "SimSun", serif;
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.35;
+  }
+  .row small {
+    display: block;
+    margin-top: 4px;
+    color: #625c51;
+    font-size: 10px;
+    line-height: 1.5;
+  }
+  .badge {
+    flex: 0 0 auto;
+    border-radius: 999px;
+    margin-left: auto;
+    padding: 4px 8px;
+    font-size: 9px;
+    font-weight: 700;
+  }
+  .row.red .badge { background: #f7e5df; color: #b33a2b; }
+  .row.amber .badge { background: #f8ecd7; color: #855611; }
+  .row.green .badge { background: #e1f1e9; color: #176b55; }
+  .ai {
+    margin: 16px 0 0 6px;
+    color: #625c51;
+    font-size: 10px;
+    line-height: 1.5;
+  }
+  .ai b { color: #176b55; }
+</style>
+</head>
+<body>
+  <div class="cover">
+    <div class="left">
+      <div class="brand">
+        <span class="mark"></span>
+        <span>攻略保鲜期 <small>GuideFresh</small></span>
+      </div>
+      <div class="eyebrow">ZHIHU HACKATHON S3 / AI × 知识与探索</div>
+      <h1>高赞攻略，<br /><em>可能已经过期了。</em></h1>
+      <p class="lede">给知乎旧攻略做一次“时效性体检”</p>
+      <div class="chips">
+        <span class="chip red">已失效</span>
+        <span class="chip amber">存疑</span>
+        <span class="chip green">仍有效</span>
+      </div>
+      <div class="foot">评论区考古 · 官方 API 实时样本 · 知乎直答复核</div>
+    </div>
+    <div class="right">
+      <div class="card">
+        <div class="card-head">
+          <span>FRESHNESS REPORT / 2026</span>
+          <span class="live">LIVE</span>
+        </div>
+        <div class="row red">
+          <span class="idx">01</span>
+          <div>
+            <strong>“开户很容易”</strong>
+            <small>2025-06 线下收紧；2025-11 线上又重开</small>
+          </div>
+          <span class="badge">已失效</span>
+        </div>
+        <div class="row amber">
+          <span class="idx">02</span>
+          <div>
+            <strong>“只要身份证 + 通行证”</strong>
+            <small>中行要流水；工银要工作/居住证明</small>
+          </div>
+          <span class="badge">存疑</span>
+        </div>
+        <div class="row green">
+          <span class="idx">03</span>
+          <div>
+            <strong>“虚拟银行 10 分钟”</strong>
+            <small>仍要人在香港、连本地 Wi-Fi；时间看手机</small>
+          </div>
+          <span class="badge">仍有效</span>
+        </div>
+      </div>
+      <div class="ai"><b>知乎直答</b> · 5 条官方实时样本 · 与人工结论对照</div>
+    </div>
+  </div>
+</body>
+</html>
