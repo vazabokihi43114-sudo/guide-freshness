@@ -1,0 +1,99 @@
+import {
+  globalSearchZhihu,
+  hasZhihuSecret,
+  searchZhihu,
+  zhidaChat,
+} from './zhihu.mjs'
+import { verifyWithZhihu } from './verify.mjs'
+
+function sendJson(res, status, body) {
+  res.statusCode = status
+  res.setHeader('Content-Type', 'application/json; charset=utf-8')
+  res.setHeader('Cache-Control', 'no-store')
+  res.end(JSON.stringify(body))
+}
+
+async function readBody(req) {
+  const chunks = []
+  let size = 0
+  for await (const chunk of req) {
+    size += chunk.length
+    if (size > 1024 * 1024) throw new Error('请求体过大')
+    chunks.push(chunk)
+  }
+  const raw = Buffer.concat(chunks).toString('utf8')
+  return raw ? JSON.parse(raw) : {}
+}
+
+export function zhihuApiPlugin() {
+  return {
+    name: 'zhihu-open-api',
+    configureServer(server) {
+      server.middlewares.use(async (req, res, next) => {
+        const url = new URL(req.url || '/', 'http://localhost')
+        if (!url.pathname.startsWith('/api/zhihu/')) {
+          next()
+          return
+        }
+
+        try {
+          if (url.pathname === '/api/zhihu/health') {
+            sendJson(res, 200, { ok: true, hasSecret: hasZhihuSecret() })
+            return
+          }
+
+          if (!hasZhihuSecret()) {
+            sendJson(res, 503, {
+              ok: false,
+              error: 'ZHIHU_ACCESS_SECRET_NOT_CONFIGURED',
+              message: '请先在 developer.zhihu.com 创建 Access Secret，并写入 .env。',
+            })
+            return
+          }
+
+          if (url.pathname === '/api/zhihu/search') {
+            const query = url.searchParams.get('query') || ''
+            const count = Number(url.searchParams.get('count') || 6)
+            const sortBy = url.searchParams.get('sortBy') || 'VoteUpCount:desc'
+            const data = await searchZhihu({ query, count, sortBy })
+            sendJson(res, 200, { ok: true, data })
+            return
+          }
+
+          if (url.pathname === '/api/zhihu/global-search') {
+            const query = url.searchParams.get('query') || ''
+            const count = Number(url.searchParams.get('count') || 6)
+            const data = await globalSearchZhihu({ query, count })
+            sendJson(res, 200, { ok: true, data })
+            return
+          }
+
+          if (url.pathname === '/api/zhihu/chat' && req.method === 'POST') {
+            const body = await readBody(req)
+            const data = await zhidaChat({
+              messages: body.messages,
+              model: body.model,
+            })
+            sendJson(res, 200, { ok: true, data })
+            return
+          }
+
+          if (url.pathname === '/api/zhihu/verify' && req.method === 'POST') {
+            const body = await readBody(req)
+            const data = await verifyWithZhihu(body)
+            sendJson(res, 200, { ok: true, data })
+            return
+          }
+
+          sendJson(res, 404, { ok: false, error: 'NOT_FOUND' })
+        } catch (error) {
+          sendJson(res, 502, {
+            ok: false,
+            error: 'ZHIHU_API_ERROR',
+            message: error instanceof Error ? error.message : String(error),
+          })
+        }
+      })
+    },
+  }
+}
