@@ -13,6 +13,7 @@
 - Demo：https://lets-amanda-gives-expires.trycloudflare.com/
 - 产品说明 PDF：https://lets-amanda-gives-expires.trycloudflare.com/product-plan.pdf
 - 代码仓库：https://github.com/vazabokihi43114-sudo/guide-freshness（提交时按需公开）
+- 知乎扩展下载：https://lets-amanda-gives-expires.trycloudflare.com/guidefresh-extension.zip
 - 项目页文案：`docs/PROJECT_PAGE.md`
 - 封面图：https://lets-amanda-gives-expires.trycloudflare.com/cover.png
 
@@ -44,6 +45,15 @@
 2. **挖评论**：只挑含日期、亲测、具体限制的评论，过滤情绪、广告、玩梗。
 3. **找新证**：旧高赞、评论区、最近 6–12 个月的新回答、官方入口四路交叉。
 4. **出补丁**：红/黄/绿结论 + 原文说 → 现在 → 怎么改 + 证据链接 + 置信度。
+
+### 2.1 用户看到的顺序（不是 claim 列表）
+
+1. 在知乎旧回答页点右下角「体检这篇攻略」；
+2. 先看 **3 个关键差距**：旧回答怎么说 → 2026 实际是什么 → 会怎么坑你 → 现在怎么做；
+3. 看 **出发前检查清单**；
+4. 想深挖，再展开完整证据链、评论区考古和 AI 复核。
+
+这是“审稿/差分”而不是“再写一篇攻略”。
 
 ### 3. Demo：香港银行开户
 

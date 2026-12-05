@@ -48,6 +48,7 @@
 
 - 代码仓库：`https://github.com/vazabokihi43114-sudo/guide-freshness`（当前私有；如需公开，见 3.4）
 - 演示视频：2–3 分钟，脚本见 `docs/DEMO_SCRIPT.md`
+- 知乎扩展：`https://lets-amanda-gives-expires.trycloudflare.com/guidefresh-extension.zip`
 
 提交后：
 
