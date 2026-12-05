@@ -99,6 +99,22 @@ gh repo edit vazabokihi43114-sudo/guide-freshness --visibility public --accept-v
 
 仓库已忽略 `.env`，不会泄露 Access Secret。若不想公开，可在提交表里说明“私有仓库，可邀请评委”，但选交加分可能拿不到。
 
+### 3.5 安装知乎扩展（可选，30 秒）
+
+扩展已放在 `extension/`，公网下载：
+
+https://lets-amanda-gives-expires.trycloudflare.com/guidefresh-extension.zip
+
+安装：
+
+1. 解压 zip。
+2. 打开 `chrome://extensions`（Edge 用 `edge://extensions`）。
+3. 打开右上角「开发者模式」。
+4. 点「加载已解压的扩展程序」，选择解压后的文件夹。
+5. 打开香港旧高赞回答页或日本签证旧攻略页，右下角会出现「体检这篇攻略」。
+
+目前只在两个已收录页面显示按钮；其他页面暂不显示，避免 AI 没有证据乱判。换 Demo 域名后，改 `extension/content.js` 第一行 `APP_BASE`，在扩展管理页点「重新加载」。
+
 ## 4. 稳定部署（可选）
 
 Netlify 的 Google 登录被浏览器安全策略拦截，暂时不折腾。当前公网 Demo 用 Cloudflare 隧道，已可用。

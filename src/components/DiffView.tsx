@@ -1,0 +1,110 @@
+import type { Scenario } from '../data/scenarios'
+
+const severityLabel = {
+  high: '高风险',
+  medium: '中风险',
+  low: '低风险',
+} as const
+
+function ExternalIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="icon icon-sm">
+      <path d="M14 5h5v5M19 5l-8 8" />
+      <path d="M18 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4" />
+    </svg>
+  )
+}
+
+export function DiffView({ scenario }: { scenario: Scenario }) {
+  const highRisk = scenario.diffs.filter((item) => item.severity === 'high').length
+
+  return (
+    <section className="diff-section" id="diff">
+      <div className="diff-heading">
+        <div>
+          <p className="section-kicker">WHAT CHANGED / 2026</p>
+          <h2 className="diff-title">{scenario.diffTitle}</h2>
+          <p className="diff-lede">{scenario.diffSummary}</p>
+        </div>
+        <div className="diff-stats" aria-label="差异统计">
+          <span>
+            <strong>{scenario.diffs.length}</strong> 个关键差距
+          </span>
+          <span className="diff-stat-high">
+            <strong>{highRisk}</strong> 个高风险
+          </span>
+        </div>
+      </div>
+
+      <div className="diff-rows">
+        {scenario.diffs.map((item, index) => (
+          <article className={`diff-row diff-row-${item.severity}`} key={item.id}>
+            <div className="diff-row-head">
+              <span className="diff-index">{String(index + 1).padStart(2, '0')}</span>
+              <span className={`diff-severity diff-severity-${item.severity}`}>
+                {severityLabel[item.severity]}
+              </span>
+              <h3>{item.change}</h3>
+            </div>
+
+            <div className="diff-compare">
+              <div className="diff-side diff-side-old">
+                <span className="diff-label">旧回答 · 你正在看的</span>
+                <p>“{item.oldQuote}”</p>
+              </div>
+              <div className="diff-arrow" aria-hidden="true">
+                →
+              </div>
+              <div className="diff-side diff-side-new">
+                <span className="diff-label">2025–2026 · 最新证据（综合）</span>
+                <p>{item.newQuote}</p>
+              </div>
+            </div>
+
+            <div className="diff-takeaway">
+              <div className="diff-impact">
+                <span>会怎么坑你</span>
+                <p>{item.impact}</p>
+              </div>
+              <div className="diff-action">
+                <span>现在怎么做</span>
+                <p>{item.action}</p>
+              </div>
+            </div>
+
+            <div className="diff-evidence">
+              <span className="diff-evidence-label">证据</span>
+              {item.evidence.map((evidence) => (
+                <a
+                  key={`${item.id}-${evidence.url}`}
+                  href={evidence.url}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {evidence.label} · {evidence.date}
+                  <ExternalIcon />
+                </a>
+              ))}
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <div className="checklist-card">
+        <div className="checklist-head">
+          <p className="section-kicker">BEFORE YOU GO</p>
+          <h3>出发前检查清单</h3>
+          <p>把这篇攻略关掉之前，先把这几件事确认一遍。</p>
+        </div>
+        <ul className="checklist">
+          {scenario.checklist.map((item) => (
+            <li key={item}>
+              <span className="check-box" aria-hidden="true" />
+              {item}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )
+}

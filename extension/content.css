@@ -1,0 +1,54 @@
+#guidefresh-fab {
+  position: fixed;
+  right: 22px;
+  bottom: 26px;
+  z-index: 2147483646;
+  font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
+}
+
+#guidefresh-fab .gf-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid rgba(23, 107, 85, 0.28);
+  border-radius: 999px;
+  padding: 10px 15px;
+  background: #fffdf8;
+  color: #15181a;
+  box-shadow: 0 10px 30px rgba(37, 31, 20, 0.18);
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease;
+}
+
+#guidefresh-fab .gf-button:hover {
+  transform: translateY(-1px);
+  background: #e1f1e9;
+  box-shadow: 0 14px 34px rgba(37, 31, 20, 0.22);
+}
+
+#guidefresh-fab .gf-button:active {
+  transform: translateY(0);
+}
+
+#guidefresh-fab .gf-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #176b55;
+  box-shadow: 0 0 0 3px rgba(23, 107, 85, 0.14);
+}
+
+@media (max-width: 720px) {
+  #guidefresh-fab {
+    right: 12px;
+    bottom: 16px;
+  }
+
+  #guidefresh-fab .gf-button {
+    padding: 9px 12px;
+    font-size: 12px;
+  }
+}

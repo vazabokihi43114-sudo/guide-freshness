@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "攻略保鲜期 · 知乎体检",
+  "version": "0.1.0",
+  "description": "在知乎答案页一键打开攻略保鲜期，检查这篇高赞回答是否过期。",
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.zhihu.com/question/*",
+        "https://zhuanlan.zhihu.com/p/*"
+      ],
+      "js": ["content.js"],
+      "css": ["content.css"],
+      "run_at": "document_idle"
+    }
+  ]
+}

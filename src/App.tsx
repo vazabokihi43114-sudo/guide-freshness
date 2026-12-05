@@ -7,6 +7,7 @@ import {
 } from './data/scenarios'
 import type { Claim, Scenario, SourceKind, Verdict } from './data/scenarios'
 import { LiveEvidence } from './components/LiveEvidence'
+import { DiffView } from './components/DiffView'
 import {
   fetchAiReview,
   fetchZhihuSearch,
@@ -61,6 +62,41 @@ function buildEvidence(scenario: Scenario) {
   }
 
   return items
+}
+
+function readZhihuImport(): { scenarioId: string | null; notice: string } {
+  if (typeof window === 'undefined') {
+    return { scenarioId: null, notice: '' }
+  }
+
+  const params = new URLSearchParams(window.location.search)
+  if (params.get('from') !== 'zhihu') {
+    return { scenarioId: null, notice: '' }
+  }
+
+  const sourceUrl = params.get('url') || ''
+  const sourceTitle = params.get('title') || ''
+  const exact = scenarios.find(
+    (item) => sourceUrl && (sourceUrl.includes(item.url) || item.url.includes(sourceUrl)),
+  )
+  const matched =
+    exact ??
+    scenarios.find((item) =>
+      item.searchTerms.some((term) => sourceTitle.includes(term)),
+    )
+
+  if (matched) {
+    return {
+      scenarioId: matched.id,
+      notice: `已从知乎页面导入：${sourceTitle.replace(/\s*-\s*知乎\s*$/, '') || matched.tab}`,
+    }
+  }
+
+  return {
+    scenarioId: null,
+    notice:
+      '这篇暂未收录。目前支持：香港银行开户、日本签证；其他场景会继续扩展。',
+  }
 }
 
 function SearchIcon() {
@@ -367,7 +403,10 @@ function GuideCard({
 }
 
 function App() {
-  const [scenarioId, setScenarioId] = useState(scenarios[0].id)
+  const [initialImport] = useState(readZhihuImport)
+  const [scenarioId, setScenarioId] = useState(
+    initialImport.scenarioId ?? scenarios[0].id,
+  )
   const [query, setQuery] = useState('')
   const [searchHint, setSearchHint] = useState('')
   const [filter, setFilter] = useState<'all' | Verdict>('all')
@@ -381,6 +420,7 @@ function App() {
   const [aiStage, setAiStage] = useState('')
   const [aiReview, setAiReview] = useState<AiReviewResult | null>(null)
   const [aiError, setAiError] = useState('')
+  const [importNotice, setImportNotice] = useState(initialImport.notice)
   const analysisRef = useRef<HTMLElement>(null)
   const aiRequestRef = useRef(0)
 
@@ -571,6 +611,29 @@ function App() {
       </header>
 
       <main id="top">
+        {importNotice ? (
+          <section
+            className={`import-section ${importNotice.includes('暂未收录') ? 'is-warning' : ''}`}
+          >
+            <div className="container">
+              <div className="import-banner">
+                <span className="import-badge">FROM ZHIHU</span>
+                <span className="import-text">{importNotice}</span>
+                <button
+                  className="import-close"
+                  type="button"
+                  onClick={() => {
+                    setImportNotice('')
+                    window.history.replaceState(null, '', window.location.pathname)
+                  }}
+                >
+                  关闭
+                </button>
+              </div>
+            </div>
+          </section>
+        ) : null}
+
         <section className="hero">
           <div className="container hero-grid">
             <div className="hero-copy">
@@ -700,7 +763,7 @@ function App() {
             <div className="report-head">
               <div>
                 <p className="section-kicker">FRESHNESS REPORT / 2026</p>
-                <h2 className="section-title">这篇旧攻略，哪里过期了？</h2>
+                <h2 className="section-title">这篇旧攻略，和 2026 年差在哪？</h2>
               </div>
               <div className="report-actions">
                 <button
@@ -743,6 +806,8 @@ function App() {
                 <span className="scope">{scenario.scope}</span>
               </div>
             </div>
+
+            <DiffView scenario={scenario} />
 
             {analysisOpen ? (
               <section ref={analysisRef} className={`analysis-panel ${aiLoading ? 'is-running' : ''}`}>
@@ -813,7 +878,7 @@ function App() {
                 <div className="patch-head">
                   <div>
                     <p className="section-kicker">PATCH NOTES</p>
-                    <h3>2026 补丁卡</h3>
+                    <h3>完整证据链 · 2026 补丁卡</h3>
                   </div>
                   <div className="filter-row" role="group" aria-label="筛选结论">
                     {(['all', 'expired', 'disputed', 'valid'] as const).map((value) => (
@@ -969,6 +1034,9 @@ function App() {
             <span>Demo data: 2026-12-05 · 官方 API 实时</span>
             <a href="/product-plan.pdf" target="_blank" rel="noreferrer">
               产品说明 PDF
+            </a>
+            <a href="/guidefresh-extension.zip" download>
+              知乎体检扩展
             </a>
           </div>
         </div>
