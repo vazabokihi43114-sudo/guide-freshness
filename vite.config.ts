@@ -7,7 +7,10 @@ import { zhihuApiPlugin } from './server/vite-api-plugin.mjs'
 export default defineConfig({
   plugins: [react(), zhihuApiPlugin()],
   server: {
-    // Allow temporary public demo tunnels (ngrok) during the hackathon.
+    // Allow temporary public demo tunnels (ngrok / cloudflared) during the hackathon.
+    allowedHosts: ['.ngrok-free.dev', '.ngrok.app', '.ngrok.io', '.trycloudflare.com'],
+  },
+  preview: {
     allowedHosts: ['.ngrok-free.dev', '.ngrok.app', '.ngrok.io', '.trycloudflare.com'],
   },
 })

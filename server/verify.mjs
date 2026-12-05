@@ -73,13 +73,15 @@ function buildPrompt(payload) {
 1. 只能使用下面给出的证据，不得使用未提供的常识补全，不得编造政策、数字或日期。
 2. 证据明确、且至少两条独立证据一致地显示已变化 → expired；证据互相冲突、来源单一、或只覆盖部分人群/领区 → disputed；证据一致支持旧说法 → valid。
 3. reason 必须引用证据编号（如 C1、N2、L1），不超过 80 字；如果证据互相冲突，必须写出冲突双方（如“N2 说已取消，N3 说仍要看领区”）。
-4. patch 是给用户的可执行下一步，不超过 80 字。
-5. confidence 是 0 到 1 之间的小数。
-6. 必须覆盖每个 claim id，输出顺序与输入一致。
-7. 宁可判 disputed，也不要用单条自媒体/攻略证据判 expired；日本签证等“领区/人群差异大”的主题尤其保守。
+4. evidence 数组只能包含 O/C/N/F/L + 数字的编号，例如 ["O1","C2","L3"]；不要写“结果4”“第3条”这类文字。
+5. patch 是给用户的可执行下一步，不超过 80 字。
+6. confidence 是 0 到 1 之间的小数。
+7. 必须覆盖每个 claim id，输出顺序与输入一致。
+8. 宁可判 disputed，也不要用单条自媒体/攻略证据判 expired；日本签证等“领区/人群差异大”的主题尤其保守。
+9. overall 必须与逐条 verdict 一致：只要有一条 disputed，就不能写“均不成立/全部失效”；应写“部分失效，需按领区/银行确认”。
 
 只输出严格 JSON，不要 Markdown 代码块，不要额外解释：
-{"overall":"一句话总评，不超过 60 字","claims":[{"id":"hk-1","verdict":"expired|disputed|valid","reason":"...","patch":"...","confidence":0.9,"evidence":["C1","N2"]}]}
+{"overall":"一句话总评，不超过 60 字，必须与逐条 verdict 一致","claims":[{"id":"hk-1","verdict":"expired|disputed|valid","reason":"...","patch":"...","confidence":0.9,"evidence":["C1","N2"]}]}
 
 旧攻略标题：${clip(payload.guideTitle, 120)}
 旧攻略原文：${clip(payload.guideIntro, 300)}
@@ -97,6 +99,10 @@ ${liveLines.join('\n') || '（无实时结果）'}`
 function normalizeResult(parsed, payload, model) {
   const output = Array.isArray(parsed?.claims) ? parsed.claims : []
   const byId = new Map(output.map((item) => [String(item?.id || ''), item]))
+  const validEvidenceIds = new Set([
+    ...payload.evidence.map((item) => item.id),
+    ...payload.liveItems.map((_, index) => `L${index + 1}`),
+  ])
   const claims = payload.claims.map((claim) => {
     const item = byId.get(claim.id) || {}
     const verdict = VERDICTS.has(item.verdict) ? item.verdict : 'disputed'
@@ -110,7 +116,10 @@ function normalizeResult(parsed, payload, model) {
         ? Math.min(1, Math.max(0, confidence))
         : 0.5,
       evidence: Array.isArray(item.evidence)
-        ? item.evidence.map((value) => String(value)).slice(0, 4)
+        ? item.evidence
+            .map((value) => String(value).trim().toUpperCase())
+            .filter((value) => validEvidenceIds.has(value))
+            .slice(0, 4)
         : [],
     }
   })

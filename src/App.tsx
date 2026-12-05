@@ -330,7 +330,7 @@ function GuideCard({
       </div>
 
       <h2 className="guide-title">{scenario.guideTitle}</h2>
-      <p className="guide-quote">“{scenario.intro}”</p>
+      <p className="guide-quote">{scenario.intro}</p>
 
       <div className="step-list">
         {scenario.steps.map((step, index) => (
@@ -606,9 +606,18 @@ function App() {
                 <strong>{scenario.comments}</strong>
               </div>
               <div className="mini-bars" aria-hidden="true">
-                <span className="bar expired" style={{ width: '70%' }} />
-                <span className="bar disputed" style={{ width: '48%' }} />
-                <span className="bar valid" style={{ width: '32%' }} />
+                <span
+                  className="bar expired"
+                  style={{ width: `${(counts.expired / scenario.claims.length) * 100}%` }}
+                />
+                <span
+                  className="bar disputed"
+                  style={{ width: `${(counts.disputed / scenario.claims.length) * 100}%` }}
+                />
+                <span
+                  className="bar valid"
+                  style={{ width: `${(counts.valid / scenario.claims.length) * 100}%` }}
+                />
               </div>
               <div className="hero-card-caption">
                 <span className="dot expired" /> 已失效
