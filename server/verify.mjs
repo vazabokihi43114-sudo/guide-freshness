@@ -55,6 +55,9 @@ function extractJson(text) {
 }
 
 function buildPrompt(payload) {
+  const today = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Hong_Kong',
+  }).format(new Date())
   const evidenceLines = payload.evidence.map((item) => {
     return `[${item.id}] ${item.date} ${item.label}：${clip(item.text, 220)}`
   })
@@ -67,7 +70,7 @@ function buildPrompt(payload) {
     return `[${claim.id}] ${clip(claim.oldClaim, 160)}`
   })
 
-  return `你是「攻略保鲜期」的事实核验引擎。今天是 2026-12-05。请检查一篇旧攻略里的断言，现在是否仍然成立。
+  return `你是「攻略保鲜期」的事实核验引擎。今天是 ${today}。请检查一篇旧攻略里的断言，现在是否仍然成立。
 
 规则：
 1. 只能使用下面给出的证据，不得使用未提供的常识补全，不得编造政策、数字或日期。
