@@ -212,7 +212,30 @@ export async function analyzePage({ title, url, text }) {
   const liveItems = mapLiveItems(results).filter(
     (item) => !safeUrl || !item.Url || !item.Url.includes(safeUrl),
   )
-  const sources = buildSources(liveItems)
+  let sources = buildSources(liveItems)
+
+  if (sources.length === 0) {
+    const fallbackQuery = clip(
+      safeText.replace(/\s+/g, ' ').replace(/[？?！!。，,、：:；;]/g, ' '),
+      32,
+    )
+    if (fallbackQuery) {
+      try {
+        const fallback = await searchZhihu({
+          query: fallbackQuery,
+          count: 6,
+          sortBy: 'VoteUpCount:desc',
+        })
+        sources = buildSources(
+          mapLiveItems([fallback]).filter(
+            (item) => !safeUrl || !item.Url || !item.Url.includes(safeUrl),
+          ),
+        )
+      } catch {
+        // Keep the empty source list; the prompt will mark findings as disputed.
+      }
+    }
+  }
 
   const response = await zhidaChat({
     model: 'zhida-fast-1p5',
