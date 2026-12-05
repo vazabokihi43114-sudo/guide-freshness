@@ -1,4 +1,4 @@
-﻿import { useMemo, useRef, useState } from 'react'
+﻿import { useEffect, useMemo, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import {
   scenarios,
@@ -8,13 +8,16 @@ import {
 import type { Claim, Scenario, SourceKind, Verdict } from './data/scenarios'
 import { LiveEvidence } from './components/LiveEvidence'
 import { DiffView } from './components/DiffView'
+import { GenericReport } from './components/GenericReport'
 import {
+  analyzePage,
   fetchAiReview,
+  fetchGenericAnalysis,
   fetchZhihuSearch,
   formatZhihuDate,
   truncate,
 } from './lib/zhihu'
-import type { AiReviewResult } from './lib/zhihu'
+import type { AiReviewResult, GenericAnalysis } from './lib/zhihu'
 import './App.css'
 
 const kindLabel: Record<SourceKind, string> = {
@@ -97,6 +100,11 @@ function readZhihuImport(): { scenarioId: string | null; notice: string } {
     notice:
       '这篇暂未收录。目前支持：香港银行开户、日本签证；其他场景会继续扩展。',
   }
+}
+
+function readAnalysisId() {
+  if (typeof window === 'undefined') return ''
+  return new URLSearchParams(window.location.search).get('analysis') || ''
 }
 
 function SearchIcon() {
@@ -421,8 +429,51 @@ function App() {
   const [aiReview, setAiReview] = useState<AiReviewResult | null>(null)
   const [aiError, setAiError] = useState('')
   const [importNotice, setImportNotice] = useState(initialImport.notice)
+  const [analysisId] = useState(readAnalysisId)
+  const [showGeneric, setShowGeneric] = useState(Boolean(analysisId))
+  const [generic, setGeneric] = useState<GenericAnalysis | null>(null)
+  const [genericLoading, setGenericLoading] = useState(Boolean(analysisId))
+  const [genericError, setGenericError] = useState('')
+  const [genericTitle, setGenericTitle] = useState(() =>
+    typeof window !== 'undefined'
+      ? new URLSearchParams(window.location.search).get('title') || ''
+      : '',
+  )
+  const [genericUrl, setGenericUrl] = useState(() =>
+    typeof window !== 'undefined'
+      ? new URLSearchParams(window.location.search).get('url') || ''
+      : '',
+  )
+  const [genericText, setGenericText] = useState('')
   const analysisRef = useRef<HTMLElement>(null)
   const aiRequestRef = useRef(0)
+
+  useEffect(() => {
+    if (!analysisId) return
+    let cancelled = false
+
+    async function load() {
+      setGenericLoading(true)
+      setGenericError('')
+      try {
+        const data = await fetchGenericAnalysis(analysisId)
+        if (!cancelled) setGeneric(data)
+      } catch (error) {
+        if (!cancelled) {
+          setGenericError(
+            error instanceof Error ? error.message : '分析结果加载失败，请重新体检。',
+          )
+        }
+      } finally {
+        if (!cancelled) setGenericLoading(false)
+      }
+    }
+
+    void Promise.resolve().then(load)
+    return () => {
+      cancelled = true
+    }
+  }, [analysisId])
 
   const scenario = scenarios.find((item) => item.id === scenarioId) ?? scenarios[0]
   const counts = useMemo(
@@ -540,6 +591,45 @@ function App() {
     }
   }
 
+  function closeGeneric() {
+    setShowGeneric(false)
+    setGeneric(null)
+    setGenericError('')
+    setGenericLoading(false)
+    window.history.replaceState(null, '', window.location.pathname)
+  }
+
+  async function runGenericFromText(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const text = genericText.trim()
+    if (text.length < 80) {
+      setShowGeneric(true)
+      setGenericLoading(false)
+      setGeneric(null)
+      setGenericError('正文太短。请粘贴至少一段完整的攻略正文（80 字以上）再试。')
+      return
+    }
+
+    setShowGeneric(true)
+    setGenericLoading(true)
+    setGenericError('')
+    setGeneric(null)
+    try {
+      const data = await analyzePage({
+        title: genericTitle.trim(),
+        url: genericUrl.trim(),
+        text,
+      })
+      setGeneric(data)
+    } catch (error) {
+      setGenericError(
+        error instanceof Error ? error.message : '实验分析失败，请稍后再试。',
+      )
+    } finally {
+      setGenericLoading(false)
+    }
+  }
+
   function handleSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const text = query.trim()
@@ -594,7 +684,7 @@ function App() {
               <small>GuideFresh · 高赞不等于最新</small>
             </span>
           </a>
-          <nav className="nav" aria-label="主导航">
+          <nav className={`nav ${showGeneric ? 'nav-hidden' : ''}`} aria-label="主导航">
             <a href="#report">体检报告</a>
             <a href="#comments">评论区考古</a>
             <a href="#method">方法</a>
@@ -611,6 +701,38 @@ function App() {
       </header>
 
       <main id="top">
+        {showGeneric ? (
+          genericLoading ? (
+            <section className="generic-page">
+              <div className="container">
+                <div className="generic-state-card">
+                  <span className="ai-spinner" aria-hidden="true" />
+                  <div>
+                    <strong>正在用官方搜索 + 直答分析这篇页面…</strong>
+                    <p>会先取实时样本，再抽 3–5 条时效性断言；大约 5–15 秒。</p>
+                  </div>
+                </div>
+              </div>
+            </section>
+          ) : genericError ? (
+            <section className="generic-page">
+              <div className="container">
+                <div className="generic-state-card generic-state-error">
+                  <div>
+                    <strong>实验分析没有完成</strong>
+                    <p>{genericError}</p>
+                    <button className="button button-ghost button-small" type="button" onClick={closeGeneric}>
+                      返回精修示例
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </section>
+          ) : generic ? (
+            <GenericReport analysis={generic} onBack={closeGeneric} />
+          ) : null
+        ) : (
+        <div>
         {importNotice ? (
           <section
             className={`import-section ${importNotice.includes('暂未收录') ? 'is-warning' : ''}`}
@@ -736,6 +858,41 @@ function App() {
               <span className="chip chip-ghost">更多场景即将接入</span>
             </div>
             {searchHint ? <p className="search-hint">{searchHint}</p> : null}
+
+            <details className="generic-entry">
+              <summary>没有安装扩展？粘贴知乎正文，跑实验模式</summary>
+              <form className="generic-form" onSubmit={runGenericFromText}>
+                <div className="generic-form-row">
+                  <input
+                    value={genericTitle}
+                    onChange={(event) => setGenericTitle(event.target.value)}
+                    placeholder="标题（可选，例如：2024 香港开户攻略）"
+                    aria-label="攻略标题"
+                  />
+                  <input
+                    value={genericUrl}
+                    onChange={(event) => setGenericUrl(event.target.value)}
+                    placeholder="知乎链接（可选）"
+                    aria-label="知乎链接"
+                  />
+                </div>
+                <textarea
+                  value={genericText}
+                  onChange={(event) => setGenericText(event.target.value)}
+                  placeholder="粘贴这篇回答/文章的正文，至少 80 字。实验模式只基于这段正文 + 官方搜索摘要，证据有限。"
+                  aria-label="攻略正文"
+                  rows={5}
+                />
+                <div className="generic-form-foot">
+                  <span>
+                    实验模式 · 证据有限：AI 可能漏判/误判，高风险决策请以官方公告为准。
+                  </span>
+                  <button className="button button-primary button-small" type="submit">
+                    实验性体检
+                  </button>
+                </div>
+              </form>
+            </details>
           </div>
         </section>
 
@@ -1021,6 +1178,8 @@ function App() {
             </div>
           </div>
         </section>
+        </div>
+        )}
       </main>
 
       <footer className="site-footer">

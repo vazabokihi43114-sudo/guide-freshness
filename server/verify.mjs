@@ -46,12 +46,45 @@ function extractJson(text) {
     .replace(/```json/gi, '')
     .replace(/```/g, '')
     .trim()
-  const start = cleaned.indexOf('{')
-  const end = cleaned.lastIndexOf('}')
-  if (start === -1 || end === -1 || end <= start) {
-    throw new Error('直答 API 没有返回 JSON')
+
+  for (let start = cleaned.indexOf('{'); start !== -1; start = cleaned.indexOf('{', start + 1)) {
+    let depth = 0
+    let inString = false
+    let escaped = false
+
+    for (let index = start; index < cleaned.length; index += 1) {
+      const char = cleaned[index]
+      if (inString) {
+        if (escaped) {
+          escaped = false
+        } else if (char === '\\') {
+          escaped = true
+        } else if (char === '"') {
+          inString = false
+        }
+        continue
+      }
+
+      if (char === '"') {
+        inString = true
+        continue
+      }
+
+      if (char === '{') depth += 1
+      if (char === '}') {
+        depth -= 1
+        if (depth === 0) {
+          try {
+            return JSON.parse(cleaned.slice(start, index + 1))
+          } catch {
+            break
+          }
+        }
+      }
+    }
   }
-  return JSON.parse(cleaned.slice(start, end + 1))
+
+  throw new Error('直答 API 没有返回可解析的 JSON')
 }
 
 function buildPrompt(payload) {

@@ -80,6 +80,43 @@ export interface AiReviewPayload {
   }>
 }
 
+export interface GenericDiff {
+  oldQuote: string
+  newQuote: string
+  change: string
+  impact: string
+  action: string
+  severity: 'high' | 'medium' | 'low'
+  verdict: 'expired' | 'disputed' | 'valid'
+  evidence: string[]
+}
+
+export interface GenericSource {
+  id: string
+  title: string
+  url: string
+  date: string
+  votes: number
+  comments: number
+  excerpt: string
+}
+
+export interface GenericAnalysis {
+  id: string
+  title: string
+  url: string
+  query: string
+  summary: string
+  diffs: GenericDiff[]
+  checklist: string[]
+  confidence: number
+  sources: GenericSource[]
+  oldExcerpt: string
+  experimental: boolean
+  model: string
+  createdAt: string
+}
+
 async function parseJson(response: Response) {
   const data = await response.json().catch(() => null)
   if (!response.ok) {
@@ -130,6 +167,32 @@ export async function fetchAiReview(
   })
   const data = await parseJson(response)
   return data.data as AiReviewResult
+}
+
+export async function fetchGenericAnalysis(id: string): Promise<GenericAnalysis> {
+  const response = await fetch(`/api/zhihu/analysis/${encodeURIComponent(id)}`, {
+    headers: { Accept: 'application/json' },
+  })
+  const data = await parseJson(response)
+  return data.data as GenericAnalysis
+}
+
+export async function analyzePage(payload: {
+  title: string
+  url: string
+  text: string
+}): Promise<GenericAnalysis> {
+  const response = await fetch('/api/zhihu/analyze-page', {
+    method: 'POST',
+    headers: {
+      Accept: 'application/json',
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(payload),
+    signal: AbortSignal.timeout(90_000),
+  })
+  const data = await parseJson(response)
+  return data.data as GenericAnalysis
 }
 
 export function formatZhihuDate(timestamp: number | undefined) {

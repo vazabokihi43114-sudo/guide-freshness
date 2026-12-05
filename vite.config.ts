@@ -9,8 +9,18 @@ export default defineConfig({
   server: {
     // Allow temporary public demo tunnels (ngrok / cloudflared) during the hackathon.
     allowedHosts: ['.ngrok-free.dev', '.ngrok.app', '.ngrok.io', '.trycloudflare.com'],
+    cors: {
+      origin: '*',
+      methods: ['GET', 'POST', 'OPTIONS'],
+      allowedHeaders: ['Content-Type', 'ngrok-skip-browser-warning'],
+    },
   },
   preview: {
     allowedHosts: ['.ngrok-free.dev', '.ngrok.app', '.ngrok.io', '.trycloudflare.com'],
+    cors: {
+      origin: '*',
+      methods: ['GET', 'POST', 'OPTIONS'],
+      allowedHeaders: ['Content-Type', 'ngrok-skip-browser-warning'],
+    },
   },
 })

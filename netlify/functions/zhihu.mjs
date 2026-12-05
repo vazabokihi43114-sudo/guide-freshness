@@ -5,6 +5,7 @@ import {
   zhidaChat,
 } from '../../server/zhihu.mjs'
 import { verifyWithZhihu } from '../../server/verify.mjs'
+import { analyzePage, getAnalysis } from '../../server/analyze-page.mjs'
 
 function json(statusCode, body) {
   return {
@@ -12,6 +13,9 @@ function json(statusCode, body) {
     headers: {
       'Content-Type': 'application/json; charset=utf-8',
       'Cache-Control': 'no-store',
+      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Methods': 'GET,POST,OPTIONS',
+      'Access-Control-Allow-Headers': 'Content-Type, ngrok-skip-browser-warning',
     },
     body: JSON.stringify(body),
   }
@@ -20,6 +24,18 @@ function json(statusCode, body) {
 export async function handler(event) {
   const path = event.path || ''
   const params = event.queryStringParameters || {}
+
+  if (event.httpMethod === 'OPTIONS') {
+    return {
+      statusCode: 204,
+      headers: {
+        'Access-Control-Allow-Origin': '*',
+        'Access-Control-Allow-Methods': 'GET,POST,OPTIONS',
+        'Access-Control-Allow-Headers': 'Content-Type, ngrok-skip-browser-warning',
+      },
+      body: '',
+    }
+  }
 
   if (path.endsWith('/health')) {
     return json(200, { ok: true, hasSecret: hasZhihuSecret() })
@@ -63,6 +79,25 @@ export async function handler(event) {
     if (path.endsWith('/verify') && event.httpMethod === 'POST') {
       const body = event.body ? JSON.parse(event.body) : {}
       const data = await verifyWithZhihu(body)
+      return json(200, { ok: true, data })
+    }
+
+    if (path.endsWith('/analyze-page') && event.httpMethod === 'POST') {
+      const body = event.body ? JSON.parse(event.body) : {}
+      const data = await analyzePage(body)
+      return json(200, { ok: true, data })
+    }
+
+    if (path.includes('/analysis/') && event.httpMethod === 'GET') {
+      const id = decodeURIComponent(path.split('/analysis/')[1] || '')
+      const data = getAnalysis(id)
+      if (!data) {
+        return json(404, {
+          ok: false,
+          error: 'ANALYSIS_NOT_FOUND',
+          message: '分析结果不存在或已过期，请重新体检。',
+        })
+      }
       return json(200, { ok: true, data })
     }
 

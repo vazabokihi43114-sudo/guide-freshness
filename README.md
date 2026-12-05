@@ -36,7 +36,8 @@
 - **出发前检查清单**：把补丁变成可执行动作
 - **AI 复核**：调用知乎直答 API 逐条判断，输出理由、补丁、置信度与证据编号
 - **AI × 人工对照**：AI 与人工结论不一致时标“AI 有异议”，交给人裁决
-- **MV3 扩展原型**：知乎答案页浮动按钮「体检这篇攻略」，带入当前页面
+- **MV3 扩展原型**：知乎答案页浮动按钮「体检这篇攻略」，读取当前页面正文
+- **全场景实验模式**：任意知乎页面/粘贴正文，官方搜索 + 直答自动抽 claim；页面固定标「实验模式 · 证据有限」
 - 证据编号可点击回源
 - 搜索关键词切换场景
 - 一键复制补丁摘要
@@ -72,6 +73,8 @@ npm run preview
 - `GET /api/zhihu/global-search` → 官方全网搜索
 - `GET /api/zhihu/health` → 是否已配置 Secret
 - `POST /api/zhihu/verify` → 官方直答 `zhida-fast-1p5`，对 claim 逐条复核
+- `POST /api/zhihu/analyze-page` → 全场景实验模式：页面正文 + 官方搜索 + 直答，自动抽 claim
+- `GET /api/zhihu/analysis/:id` → 取回实验分析结果（30 分钟内存缓存）
 - `POST /api/zhihu/chat` → 官方直答通用对话（调试用）
 
 实现方式：Vite 开发中间件在本地代理官方 API；Netlify 部署时由 `netlify/functions/zhihu.mjs` 代理。Access Secret 只放在服务端环境变量里，不进入前端 bundle。
@@ -116,7 +119,7 @@ guide-freshness/
 │  ├─ zhihu.mjs                  # 官方 API 调用与缓存
 │  ├─ verify.mjs                 # 直答 claim 复核 + JSON 校验
 │  └─ vite-api-plugin.mjs        # 本地开发中间件
-├─ extension/                    # MV3 知乎体检扩展
+├─ extension/                    # MV3 知乎体检扩展（全场景实验模式）
 │  ├─ manifest.json
 │  ├─ content.js
 │  ├─ content.css

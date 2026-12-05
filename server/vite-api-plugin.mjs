@@ -5,11 +5,15 @@ import {
   zhidaChat,
 } from './zhihu.mjs'
 import { verifyWithZhihu } from './verify.mjs'
+import { analyzePage, getAnalysis } from './analyze-page.mjs'
 
 function sendJson(res, status, body) {
   res.statusCode = status
   res.setHeader('Content-Type', 'application/json; charset=utf-8')
   res.setHeader('Cache-Control', 'no-store')
+  res.setHeader('Access-Control-Allow-Origin', '*')
+  res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS')
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, ngrok-skip-browser-warning')
   res.end(JSON.stringify(body))
 }
 
@@ -30,6 +34,15 @@ function createZhihuMiddleware() {
     const url = new URL(req.url || '/', 'http://localhost')
     if (!url.pathname.startsWith('/api/zhihu/')) {
       next()
+      return
+    }
+
+    if (req.method === 'OPTIONS') {
+      res.statusCode = 204
+      res.setHeader('Access-Control-Allow-Origin', '*')
+      res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS')
+      res.setHeader('Access-Control-Allow-Headers', 'Content-Type, ngrok-skip-browser-warning')
+      res.end()
       return
     }
 
@@ -78,6 +91,28 @@ function createZhihuMiddleware() {
       if (url.pathname === '/api/zhihu/verify' && req.method === 'POST') {
         const body = await readBody(req)
         const data = await verifyWithZhihu(body)
+        sendJson(res, 200, { ok: true, data })
+        return
+      }
+
+      if (url.pathname === '/api/zhihu/analyze-page' && req.method === 'POST') {
+        const body = await readBody(req)
+        const data = await analyzePage(body)
+        sendJson(res, 200, { ok: true, data })
+        return
+      }
+
+      if (url.pathname.startsWith('/api/zhihu/analysis/') && req.method === 'GET') {
+        const id = url.pathname.split('/api/zhihu/analysis/')[1] || ''
+        const data = getAnalysis(decodeURIComponent(id))
+        if (!data) {
+          sendJson(res, 404, {
+            ok: false,
+            error: 'ANALYSIS_NOT_FOUND',
+            message: '分析结果不存在或已过期，请重新体检。',
+          })
+          return
+        }
         sendJson(res, 200, { ok: true, data })
         return
       }

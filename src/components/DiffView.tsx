@@ -6,6 +6,12 @@ const severityLabel = {
   low: '低风险',
 } as const
 
+const verdictText = {
+  expired: '已失效',
+  disputed: '存疑',
+  valid: '仍有效',
+} as const
+
 function ExternalIcon() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true" className="icon icon-sm">
@@ -15,11 +21,17 @@ function ExternalIcon() {
   )
 }
 
-export function DiffView({ scenario }: { scenario: Scenario }) {
+export function DiffView({
+  scenario,
+  id = 'diff',
+}: {
+  scenario: Scenario
+  id?: string
+}) {
   const highRisk = scenario.diffs.filter((item) => item.severity === 'high').length
 
   return (
-    <section className="diff-section" id="diff">
+    <section className="diff-section" id={id}>
       <div className="diff-heading">
         <div>
           <p className="section-kicker">WHAT CHANGED / 2026</p>
@@ -44,6 +56,11 @@ export function DiffView({ scenario }: { scenario: Scenario }) {
               <span className={`diff-severity diff-severity-${item.severity}`}>
                 {severityLabel[item.severity]}
               </span>
+              {item.verdict ? (
+                <span className={`verdict verdict-${item.verdict}`}>
+                  {verdictText[item.verdict]}
+                </span>
+              ) : null}
               <h3>{item.change}</h3>
             </div>
 

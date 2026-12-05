@@ -17,6 +17,7 @@ export interface DiffItem {
   impact: string
   action: string
   evidence: DiffEvidence[]
+  verdict?: Verdict
 }
 
 export interface EvidenceSource {

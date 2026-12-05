@@ -1,0 +1,259 @@
+import { searchZhihu, zhidaChat } from './zhihu.mjs'
+
+const CACHE_TTL_MS = 30 * 60 * 1000
+const CACHE_MAX_ITEMS = 60
+const analyses = new Map()
+
+function clip(text, max) {
+  const clean = String(text || '')
+    .replace(/<[^>]*>/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+  return clean.length > max ? `${clean.slice(0, max)}…` : clean
+}
+
+function cleanQuery(title, text) {
+  const base = String(title || '')
+    .replace(/\s*-\s*知乎\s*$/, '')
+    .replace(/[？?！!。，,、：:；;“”"'（）()【】]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+  if (base.length >= 4) return base.slice(0, 40)
+  return String(text || '').replace(/\s+/g, ' ').trim().slice(0, 40)
+}
+
+function extractJson(text) {
+  const cleaned = String(text || '')
+    .replace(/```json/gi, '')
+    .replace(/```/g, '')
+    .trim()
+
+  for (let start = cleaned.indexOf('{'); start !== -1; start = cleaned.indexOf('{', start + 1)) {
+    let depth = 0
+    let inString = false
+    let escaped = false
+
+    for (let index = start; index < cleaned.length; index += 1) {
+      const char = cleaned[index]
+      if (inString) {
+        if (escaped) {
+          escaped = false
+        } else if (char === '\\') {
+          escaped = true
+        } else if (char === '"') {
+          inString = false
+        }
+        continue
+      }
+
+      if (char === '"') {
+        inString = true
+        continue
+      }
+
+      if (char === '{') depth += 1
+      if (char === '}') {
+        depth -= 1
+        if (depth === 0) {
+          try {
+            return JSON.parse(cleaned.slice(start, index + 1))
+          } catch {
+            break
+          }
+        }
+      }
+    }
+  }
+
+  throw new Error('直答 API 没有返回可解析的 JSON')
+}
+
+function mapLiveItems(results) {
+  const seen = new Set()
+  const items = []
+  for (const result of results) {
+    for (const item of result?.items || []) {
+      const key = item.ContentID || item.Url
+      if (!key || seen.has(key)) continue
+      seen.add(key)
+      items.push(item)
+      if (items.length >= 8) return items
+    }
+  }
+  return items
+}
+
+function buildSources(items) {
+  return items.map((item, index) => ({
+    id: `L${index + 1}`,
+    title: clip(item.Title, 120),
+    url: item.Url || '',
+    date: item.EditTime
+      ? new Date(item.EditTime * 1000).toISOString().slice(0, 10)
+      : '',
+    votes: Number(item.VoteUpCount) || 0,
+    comments: Number(item.CommentCount) || 0,
+    excerpt: clip(item.ContentText, 240),
+  }))
+}
+
+function buildPrompt({ title, url, text, sources }) {
+  const sourceLines = sources.map((source) => {
+    return `[${source.id}] ${source.date} ${source.votes}赞 ${source.comments}评论：${source.title}｜${source.excerpt}`
+  })
+
+  return `你是「攻略保鲜期」的实验分析引擎。用户在知乎上读一篇旧回答/文章，想知道它现在是否过期。
+
+今天是 ${new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Hong_Kong' }).format(new Date())}。
+
+旧页面标题：${clip(title, 160)}
+旧页面 URL：${clip(url, 300)}
+旧页面正文（可能被截断）：
+${clip(text, 5200)}
+
+知乎官方搜索实时样本（按赞同 + 按最新合并，可能有重复）：
+${sourceLines.join('\n') || '（没有搜索到实时样本）'}
+
+任务：
+1. 从旧页面正文中找出 3–5 条最容易让人白跑、被拒、多花钱、做错决定的时效性断言。只选具体政策、门槛、价格、材料、流程、版本、截止时间；不要选情绪、广告、玩梗。
+2. 对照实时样本，判断每条现在是否仍成立。证据冲突、来源单一、只覆盖部分人群/领区 → disputed；至少两条独立证据一致显示已变化 → expired；证据一致支持 → valid。
+3. 输出严格 JSON，不要 Markdown 代码块，不要额外解释：
+{"summary":"一句话总评，<=80字","diffs":[{"oldQuote":"旧页面原句或近原句","newQuote":"2025-2026 最新证据综合，<=100字","change":"变化点，<=50字","impact":"会怎么坑你，<=60字","action":"现在怎么做，<=60字","severity":"high|medium|low","evidence":["L1","L2"],"verdict":"expired|disputed|valid"}],"checklist":["3-6条出发前检查项"],"confidence":0.0}
+
+规则：
+- 只能使用旧页面正文 + 上方实时样本，不得编造政策、数字、日期、机构。
+- oldQuote 必须来自旧页面正文；newQuote 可以综合实时样本，但 evidence 必须引用 L# 编号。
+- 如果实时样本不足以判断，newQuote 写“暂未找到足够新的证据”，verdict 写 disputed，action 写“以官方最新公告为准”。
+- evidence 数组只能包含 L + 数字，例如 ["L1","L3"]；不要写“结果4”“第3条”。
+- checklist 必须具体、可执行，不要写“多查资料”这种空话。
+- 这是实验模式：宁可保守判 disputed，也不要假装确定。`
+}
+
+function normalize(parsed, input, sources) {
+  const rawDiffs = Array.isArray(parsed?.diffs) ? parsed.diffs : []
+  const validIds = new Set(sources.map((source) => source.id))
+  const diffs = rawDiffs
+    .map((item) => {
+      const evidence = Array.isArray(item?.evidence)
+        ? item.evidence
+            .map((value) => String(value).trim().toUpperCase())
+            .filter((value) => validIds.has(value))
+            .slice(0, 4)
+        : []
+      const severity =
+        item?.severity === 'high' || item?.severity === 'low'
+          ? item.severity
+          : 'medium'
+      const verdict =
+        item?.verdict === 'expired' || item?.verdict === 'valid'
+          ? item.verdict
+          : 'disputed'
+      return {
+        oldQuote: clip(item?.oldQuote, 240),
+        newQuote: clip(item?.newQuote, 260),
+        change: clip(item?.change, 140),
+        impact: clip(item?.impact, 160),
+        action: clip(item?.action, 160),
+        severity,
+        verdict,
+        evidence,
+      }
+    })
+    .filter((item) => item.oldQuote && item.change)
+    .slice(0, 5)
+
+  if (diffs.length === 0) {
+    throw new Error('没有从这篇回答里抽出可核验的断言，换一篇试试。')
+  }
+
+  const checklist = Array.isArray(parsed?.checklist)
+    ? parsed.checklist.map((item) => clip(item, 100)).filter(Boolean).slice(0, 6)
+    : []
+
+  const confidence = Number(parsed?.confidence)
+
+  return {
+    id: input.id,
+    title: clip(input.title, 160) || '未命名知乎页面',
+    url: input.url,
+    query: input.query,
+    summary: clip(parsed?.summary, 180) || '已完成实验性分析。',
+    diffs,
+    checklist,
+    confidence: Number.isFinite(confidence)
+      ? Math.min(1, Math.max(0, confidence))
+      : 0.5,
+    sources,
+    oldExcerpt: clip(input.text, 700),
+    experimental: true,
+    model: input.model,
+    createdAt: new Date().toISOString(),
+  }
+}
+
+export async function analyzePage({ title, url, text }) {
+  const safeTitle = clip(title, 160)
+  const safeUrl = clip(url, 500)
+  const safeText = clip(text, 6000)
+  if (safeText.length < 80) {
+    throw new Error('页面正文太短，无法分析。请打开一篇具体的回答/文章再试。')
+  }
+
+  const query = cleanQuery(safeTitle, safeText)
+  if (!query) throw new Error('无法从页面提取搜索关键词')
+
+  const settled = await Promise.allSettled([
+    searchZhihu({ query, count: 6, sortBy: 'VoteUpCount:desc' }),
+    searchZhihu({ query, count: 6, sortBy: 'EditTime:desc' }),
+  ])
+  const results = settled
+    .filter((item) => item.status === 'fulfilled')
+    .map((item) => item.value)
+  const liveItems = mapLiveItems(results).filter(
+    (item) => !safeUrl || !item.Url || !item.Url.includes(safeUrl),
+  )
+  const sources = buildSources(liveItems)
+
+  const response = await zhidaChat({
+    model: 'zhida-fast-1p5',
+    messages: [
+      {
+        role: 'user',
+        content: buildPrompt({
+          title: safeTitle,
+          url: safeUrl,
+          text: safeText,
+          sources,
+        }),
+      },
+    ],
+  })
+
+  const parsed = extractJson(response.content)
+  const id = `an_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`
+  const result = normalize(parsed, {
+    id,
+    title: safeTitle,
+    url: safeUrl,
+    text: safeText,
+    query,
+    model: response.model,
+  }, sources)
+
+  if (analyses.size >= CACHE_MAX_ITEMS) {
+    const oldest = analyses.keys().next().value
+    if (oldest) analyses.delete(oldest)
+  }
+  analyses.set(id, { createdAt: Date.now(), value: result })
+  return result
+}
+
+export function getAnalysis(id) {
+  const hit = analyses.get(id)
+  if (!hit) return null
+  if (Date.now() - hit.createdAt > CACHE_TTL_MS) {
+    analyses.delete(id)
+    return null
+  }
+  return hit.value
+}

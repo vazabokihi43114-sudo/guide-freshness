@@ -1,8 +1,12 @@
 {
   "manifest_version": 3,
   "name": "攻略保鲜期 · 知乎体检",
-  "version": "0.1.0",
-  "description": "在知乎答案页一键打开攻略保鲜期，检查这篇高赞回答是否过期。",
+  "version": "0.2.1",
+  "description": "在知乎答案页一键体检这篇攻略：读取当前页面正文，用官方搜索 + 直答做实验性新旧对照。",
+  "host_permissions": [
+    "https://lets-amanda-gives-expires.trycloudflare.com/*",
+    "https://espresso-monday-resize.ngrok-free.dev/*"
+  ],
   "content_scripts": [
     {
       "matches": [
