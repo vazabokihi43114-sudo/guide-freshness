@@ -26,7 +26,7 @@ export function DiffView({ scenario }: { scenario: Scenario }) {
           <h2 className="diff-title">{scenario.diffTitle}</h2>
           <p className="diff-lede">{scenario.diffSummary}</p>
         </div>
-        <div className="diff-stats" aria-label="差异统计">
+        <div className="diff-stats" role="group" aria-label="差异统计">
           <span>
             <strong>{scenario.diffs.length}</strong> 个关键差距
           </span>
