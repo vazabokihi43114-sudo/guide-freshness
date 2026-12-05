@@ -3,15 +3,15 @@
   --paper-deep: #e8e1d3;
   --ink: #15181a;
   --ink-soft: #343a3a;
-  --muted: #716c61;
-  --muted-2: #9a9386;
+  --muted: #625c51;
+  --muted-2: #5f594e;
   --line: #ded6c7;
   --card: #fffdf8;
   --card-soft: #faf7ef;
   --red: #b33a2b;
   --red-soft: #f7e5df;
   --red-line: #e5b7ad;
-  --amber: #9b6719;
+  --amber: #855611;
   --amber-soft: #f8ecd7;
   --amber-line: #e6c994;
   --green: #176b55;
@@ -2102,9 +2102,39 @@ button {
 .disclaimer p {
   max-width: 900px;
   margin: 0;
-  color: #77756d;
+  color: #918e84;
   font-size: 9px;
   line-height: 1.7;
+}
+
+/* Readability: keep microcopy legible */
+.live-meta,
+.live-query,
+.live-date,
+.live-stats,
+.live-comments p,
+.live-footnote,
+.ai-meta,
+.ai-claim-foot,
+.ai-confidence,
+.ai-claim-id,
+.ai-badge,
+.ai-diff,
+.ai-legend,
+.source-meta,
+.source-note,
+.source-link,
+.timeline-date,
+.comment-date,
+.guide-meta,
+.confidence,
+.tab-count {
+  font-size: 10px;
+}
+
+.live-author,
+.live-excerpt {
+  font-size: 11px;
 }
 
 /* Focus */

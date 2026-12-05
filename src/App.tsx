@@ -382,6 +382,7 @@ function App() {
   const [aiReview, setAiReview] = useState<AiReviewResult | null>(null)
   const [aiError, setAiError] = useState('')
   const analysisRef = useRef<HTMLElement>(null)
+  const aiRequestRef = useRef(0)
 
   const scenario = scenarios.find((item) => item.id === scenarioId) ?? scenarios[0]
   const counts = useMemo(
@@ -416,11 +417,14 @@ function App() {
   )
 
   function selectScenario(id: string) {
+    aiRequestRef.current += 1
     setScenarioId(id)
     setFilter('all')
     setSearchHint('')
     setQuery('')
     setAnalysisOpen(false)
+    setAiLoading(false)
+    setAiStage('')
     setAiReview(null)
     setAiError('')
   }
@@ -431,6 +435,8 @@ function App() {
       analysisRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
     }, 80)
     if (aiLoading) return
+    const requestId = aiRequestRef.current + 1
+    aiRequestRef.current = requestId
     setAiLoading(true)
     setAiError('')
     setAiReview(null)
@@ -464,6 +470,8 @@ function App() {
         // Live search is optional; continue with the curated evidence pack.
       }
 
+      if (requestId !== aiRequestRef.current) return
+
       setAiStage('知乎直答正在逐条核验断言…')
       const result = await fetchAiReview({
         query: scenario.query,
@@ -477,14 +485,18 @@ function App() {
         evidence: buildEvidence(scenario),
         liveItems,
       })
+      if (requestId !== aiRequestRef.current) return
       setAiReview(result)
     } catch (error) {
+      if (requestId !== aiRequestRef.current) return
       setAiError(
         error instanceof Error ? error.message : 'AI 复核失败，请稍后再试。',
       )
     } finally {
-      setAiLoading(false)
-      setAiStage('')
+      if (requestId === aiRequestRef.current) {
+        setAiLoading(false)
+        setAiStage('')
+      }
     }
   }
 
@@ -502,9 +514,7 @@ function App() {
       setSearchHint('Demo 目前覆盖「香港银行开户」和「日本签证」，试试这两个关键词。')
       return
     }
-    setScenarioId(matched.id)
-    setFilter('all')
-    setSearchHint('')
+    selectScenario(matched.id)
   }
 
   function scrollToClaim(claimId: string | undefined) {
@@ -588,7 +598,7 @@ function App() {
               </p>
             </div>
 
-            <div className="hero-card" aria-label="攻略保鲜期示例卡">
+            <div className="hero-card" role="group" aria-label="攻略保鲜期示例卡">
               <div className="hero-card-top">
                 <span className="mini-label">FRESHNESS CHECK</span>
                 <span className="live-dot">LIVE DEMO</span>
@@ -805,7 +815,7 @@ function App() {
                     <p className="section-kicker">PATCH NOTES</p>
                     <h3>2026 补丁卡</h3>
                   </div>
-                  <div className="filter-row" aria-label="筛选结论">
+                  <div className="filter-row" role="group" aria-label="筛选结论">
                     {(['all', 'expired', 'disputed', 'valid'] as const).map((value) => (
                       <button
                         key={value}
@@ -858,7 +868,7 @@ function App() {
             <p className="comment-lede">
               {scenario.commentLede}
             </p>
-            <div className="timeline" aria-label="攻略时效性时间线">
+            <div className="timeline" role="region" tabIndex={0} aria-label="攻略时效性时间线">
               {scenario.timeline.map((event) => (
                 <article
                   className={`timeline-event timeline-${event.kind}`}

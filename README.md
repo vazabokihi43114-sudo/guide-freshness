@@ -115,8 +115,10 @@ guide-freshness/
 ├─ docs/
 │  ├─ IDEA_POST.md               # 知乎「想法」帖草稿
 │  ├─ PRODUCT_PLAN.md            # 产品说明计划书（提交用）
+│  ├─ 攻略保鲜期-产品说明计划书.pdf # 10 页 PDF（提交用）
 │  ├─ ARCHITECTURE.md            # 技术架构
 │  ├─ DEMO_SCRIPT.md             # 2–3 分钟 demo 脚本
+│  ├─ SUBMISSION_FORM.md         # 提交表单填写草稿
 │  └─ SUBMISSION_CHECKLIST.md
 ├─ .env.example                  # Access Secret 模板（不要提交 .env）
 └─ README.md
