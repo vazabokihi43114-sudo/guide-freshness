@@ -967,6 +967,9 @@ function App() {
           <div className="footer-meta">
             <span>知乎黑客松 S3 · AI × 知识与探索</span>
             <span>Demo data: 2026-12-05 · 官方 API 实时</span>
+            <a href="/product-plan.pdf" target="_blank" rel="noreferrer">
+              产品说明 PDF
+            </a>
           </div>
         </div>
         <div className="container disclaimer">

@@ -2093,6 +2093,12 @@ button {
   text-align: right;
 }
 
+.footer-meta a {
+  color: #9ccfbe;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 .disclaimer {
   border-top: 1px solid rgba(255, 255, 255, 0.1);
   margin-top: 28px;

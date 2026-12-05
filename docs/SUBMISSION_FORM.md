@@ -13,6 +13,7 @@
 - 代码仓库：https://github.com/vazabokihi43114-sudo/guide-freshness
   - 当前为私有仓库；提交后可按要求公开或邀请评委。
 - 产品说明计划书：`docs/攻略保鲜期-产品说明计划书.pdf`（10 页）
+  - 公网 PDF：https://lets-amanda-gives-expires.trycloudflare.com/product-plan.pdf
 - 演示视频：待录制（2–3 分钟，脚本见 `docs/DEMO_SCRIPT.md`）
 - 知乎「想法」帖：待发布（草稿见 `docs/IDEA_POST.md`）
 
