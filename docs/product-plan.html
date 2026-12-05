@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>攻略保鲜期 · 产品说明计划书</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    span.underline{text-decoration: underline;}
+    div.column{display: inline-block; vertical-align: top; width: 50%;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <link rel="stylesheet" href="print.css" />
+  <!--[if lt IE 9]>
+    <script src="//cdnjs.cloudflare.com/ajax/libs/html5shiv/3.7.3/html5shiv-printshiv.min.js"></script>
+  <![endif]-->
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">攻略保鲜期 · 产品说明计划书</h1>
+</header>
+<h1 id="攻略保鲜期-产品说明计划书">攻略保鲜期 · 产品说明计划书</h1>
+<blockquote>
+<p>一句话：高赞不等于最新。给知乎旧攻略做一次“时效性体检”，把“哪一句已经失效、现在该怎么做、证据在哪”直接标出来。</p>
+</blockquote>
+<ul>
+<li>赛事：知乎黑客松 S3 · 湾区共创季</li>
+<li>赛道：AI × 知识与探索</li>
+<li>形态：单人 Web MVP（React + Vite + TypeScript + 知乎开放平台 API）</li>
+<li>Demo 场景：香港银行开户、日本签证</li>
+<li>代码状态：本地可运行；提交窗口内提供公网 Demo</li>
+</ul>
+<hr />
+<h2 id="问题高赞回答正在变成过期知识的长尾">1. 问题：高赞回答，正在变成“过期知识的长尾”</h2>
+<p>知乎的核心价值是“有问题，就会有答案”。但搜索排序奖励的是历史赞同、收藏和互动，不是“现在是否仍然成立”。</p>
+<p>这带来一个结构性矛盾：</p>
+<ul>
+<li>一篇 2023/2024 年的高赞攻略，会在搜索结果里排很多年；</li>
+<li>政策、门槛、价格、版本、材料清单却在持续变化；</li>
+<li>真正的更新，往往埋在评论区中后段，或者一篇没什么赞的新回答里；</li>
+<li>用户没有时间翻几百条评论，也无法判断哪条评论比正文更可信。</li>
+</ul>
+<p>结果不是“信息不足”，而是<strong>信息过时且难以识别</strong>。用户照着旧攻略做，轻则白跑一趟，重则影响签证、开户、租房、报税等真实决策。</p>
+<p>「攻略保鲜期」要解决的不是“再写一篇攻略”，而是：</p>
+<blockquote>
+<p><strong>给已经存在的高赞内容，补上一层可验证的时效性。</strong></p>
+</blockquote>
+<hr />
+<h2 id="用户与场景">2. 用户与场景</h2>
+<h3 id="核心用户">核心用户</h3>
+<ol type="1">
+<li><strong>跨境生活决策者</strong>：港卡开户、日本/东南亚签证、留学、租房、保险、报税。</li>
+<li><strong>知乎重度搜索用户</strong>：习惯“先搜知乎”，但无法判断答案年份和适用条件。</li>
+<li><strong>内容创作者/运营</strong>：需要知道自己高赞回答哪里过期了，避免持续误导读者。</li>
+</ol>
+<h3 id="首批场景">首批场景</h3>
+<table>
+<thead>
+<tr class="header">
+<th>场景</th>
+<th>为什么选它</th>
+<th>时效性来源</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>香港银行开户</td>
+<td>高赞攻略多、政策 2025–2026 连续变化、评论区有大量亲测</td>
+<td>银行公告、金管局通函、App 实际界面、评论区日期</td>
+</tr>
+<tr class="even">
+<td>日本签证</td>
+<td>材料清单复杂、领区差异大、2025–2026 有 10 年签和费用调整</td>
+<td>使领馆/代办、领区清单、费用公告、评论区实测</td>
+</tr>
+</tbody>
+</table>
+<p>两个场景的共同点：<strong>决策成本高、信息变化快、旧内容仍然排名靠前</strong>。这正是“保鲜期”价值最大的地方。</p>
+<hr />
+<h2 id="方案四步证据链而不是一段-ai-总结">3. 方案：四步证据链，而不是一段 AI 总结</h2>
+<h3 id="拆断言">3.1 拆断言</h3>
+<p>把旧攻略拆成可验证的 claim，而不是整篇摘要：</p>
+<ul>
+<li>政策：是否还允许、是否需要声明；</li>
+<li>门槛：存款、收入、工作/学习证明；</li>
+<li>价格：签证费、管理费、服务费；</li>
+<li>流程：线上/线下、预约/walk in、激活期限；</li>
+<li>材料：身份证、通行证、流水、地址证明、NFC 手机；</li>
+<li>时间：截止日期、生效日期、过渡期。</li>
+</ul>
+<h3 id="挖评论">3.2 挖评论</h3>
+<p>只挑“能改变结论”的评论：</p>
+<ul>
+<li>含具体日期、地点、银行/领区；</li>
+<li>含亲测结果、失败原因、补充材料；</li>
+<li>含作者后续更正；</li>
+<li>过滤情绪、广告、玩梗、无来源的“听说”。</li>
+</ul>
+<h3 id="找新证">3.3 找新证</h3>
+<p>四类来源交叉：</p>
+<ol type="1">
+<li>旧高赞原文；</li>
+<li>同一篇的评论区（作者/读者）；</li>
+<li>最近 6–12 个月的新回答/文章；</li>
+<li>官方入口（银行、使领馆、金管局、证监会）。</li>
+</ol>
+<p>没有证据就标“存疑”；证据冲突就把两边原话都放出来。</p>
+<h3 id="出补丁">3.4 出补丁</h3>
+<p>每条 claim 输出：</p>
+<ul>
+<li>红/黄/绿结论：已失效 / 存疑 / 仍有效；</li>
+<li>原文说 → 现在 → 怎么改；</li>
+<li>置信度；</li>
+<li>证据原话、作者、日期、链接；</li>
+<li>AI 复核意见（可选）。</li>
+</ul>
+<p>最终产物不是“一篇新攻略”，而是一组<strong>可回源的补丁卡</strong>。</p>
+<hr />
+<h2 id="demo-走查香港开户">4. Demo 走查：香港开户</h2>
+<h3 id="旧高赞">4.1 旧高赞</h3>
+<p>2024-07-22，一篇 272 赞的回答说：</p>
+<blockquote>
+<p>“现在开户容易的多，香港银行敞开怀抱欢迎内地人去开户。”</p>
+</blockquote>
+<h3 id="评论区考古">4.2 评论区考古</h3>
+<p>同一篇回答的评论区里：</p>
+<ul>
+<li>2024-06-25：有人亲测 walk in，排队 15 分钟、30 分钟办完；</li>
+<li>2024-12-16：作者仍说“没有收紧，抓紧办”；</li>
+<li>2025-01-06：读者说“中行要流水证明”；</li>
+<li>2025-01-14：作者补充“中银/汇丰也可以线上办，但人要在香港”。</li>
+</ul>
+<p>这些评论不是“情绪”，而是能改变结论的实操差异。但它们也会过期。</p>
+<h3 id="时间线补丁本身也会过期">4.3 时间线：补丁本身也会过期</h3>
+<table>
+<thead>
+<tr class="header">
+<th>时间</th>
+<th>变化</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>2024-07</td>
+<td>旧高赞说“敞开怀抱”</td>
+</tr>
+<tr class="even">
+<td>2024-12</td>
+<td>作者仍判断“没有收紧”</td>
+</tr>
+<tr class="odd">
+<td>2025-06</td>
+<td>汇丰线下停开内地居民 HSBC One，只留 100 万港币的卓越理财</td>
+</tr>
+<tr class="even">
+<td>2025-11</td>
+<td>汇丰 App 恢复内地线上申请 One，90 天内赴港激活</td>
+</tr>
+<tr class="odd">
+<td>2026-01</td>
+<td>非港 ID 新开户 One 需维持 1 万港币，否则每月 100 港币</td>
+</tr>
+<tr class="even">
+<td>2026-05-22</td>
+<td>金管局通函收紧投资账户；中银香港、东亚等收紧开户审核</td>
+</tr>
+</tbody>
+</table>
+<p>所以结论不能是“更容易”或“更难”，而必须是：</p>
+<blockquote>
+<p><strong>按银行、账户、渠道、月份拆开。</strong></p>
+</blockquote>
+<p>这也是产品最核心的洞察：<strong>不是给旧攻略打一次补丁，而是让补丁本身持续可复核。</strong></p>
+<h3 id="日本签证">4.4 日本签证</h3>
+<p>2023 年的材料清单说：</p>
+<blockquote>
+<p>“在职证明原件 + 营业执照复印件 + 10 万存款冻结 3 个月。”</p>
+</blockquote>
+<p>2025–2026 年的变化：</p>
+<ul>
+<li>2024-12 宣布、2025 春季起，日本面向中国公民新设 10 年多次旅游签（主要面向高收入/资产人群）；</li>
+<li>2026-07-01 起签证费上调：单次领馆费 145→715 元，多次 285→1430 元；</li>
+<li>单次签材料有局部简化，但“取消在职证明”并非全国统一：65 岁以上、自由职业/学生等路径可能免交，上班族和部分领区仍可能要；</li>
+<li>不同领区、不同签证类型（单次/三年/五年/十年）差异很大。</li>
+</ul>
+<p>产品不会给“统一答案”，而是把“领区 + 签证类型 + 身份”作为前置条件，冲突处标“存疑”。</p>
+<hr />
+<h2 id="技术实现">5. 技术实现</h2>
+<h3 id="前端">5.1 前端</h3>
+<ul>
+<li>React 19 + TypeScript + Vite</li>
+<li>纯 CSS 设计系统，响应式布局</li>
+<li>组件：场景切换、旧攻略步骤、补丁卡、证据时间线、评论区考古、官方 API 实时样本、AI 复核面板</li>
+</ul>
+<h3 id="服务端">5.2 服务端</h3>
+<ul>
+<li>开发环境：Vite middleware 代理 <code>/api/zhihu/*</code></li>
+<li>生产环境：Netlify Function 代理</li>
+<li>Access Secret 只放在服务端环境变量，不进入前端 bundle</li>
+<li>10 分钟内存缓存，降低官方 API 调用量</li>
+</ul>
+<h3 id="知乎开放能力">5.3 知乎开放能力</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>能力</th>
+<th>用途</th>
+<th>输出</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>GET /api/v1/content/zhihu_search</code></td>
+<td>同一关键词按赞同/最新取实时样本</td>
+<td>标题、作者、日期、赞同、评论、摘要、精选评论</td>
+</tr>
+<tr class="even">
+<td><code>GET /api/v1/content/global_search</code></td>
+<td>站外补充核验（预留）</td>
+<td>全网结果</td>
+</tr>
+<tr class="odd">
+<td><code>POST /v1/chat/completions</code></td>
+<td>逐条 claim 复核</td>
+<td>严格 JSON：verdict / reason / patch / confidence / evidence</td>
+</tr>
+<tr class="even">
+<td>知乎 OAuth（规划）</td>
+<td>个性化“我的收藏夹体检”</td>
+<td>用户自己的收藏/创作内容</td>
+</tr>
+</tbody>
+</table>
+<p>请求头：</p>
+<pre class="http"><code>Authorization: Bearer &lt;ZHIHU_ACCESS_SECRET&gt;
+X-Request-Timestamp: &lt;unix_seconds&gt;</code></pre>
+<h3 id="ai-复核链路">5.4 AI 复核链路</h3>
+<pre class="text"><code>用户点击「运行 AI 复核」
+  → 前端取官方搜索实时样本（按赞同，最多 5 条）
+  → 前端把「旧攻略 + 人工证据包 + 实时样本」发给 /api/zhihu/verify
+  → 服务端调用 zhida-fast-1p5，要求只输出严格 JSON
+  → 服务端校验 verdict/confidence/evidence，缺项回退 disputed
+  → 前端渲染 AI 结论，并与人工结论对比</code></pre>
+<p>Prompt 的关键约束：</p>
+<ul>
+<li>只能使用提供的证据，不得编造政策/数字/日期；</li>
+<li>至少两条独立证据一致才能判 <code>expired</code>；</li>
+<li>证据冲突、来源单一、只覆盖部分人群/领区 → <code>disputed</code>；</li>
+<li>reason 必须引用证据编号；</li>
+<li>宁可判 <code>disputed</code>，不要用单条自媒体证据判 <code>expired</code>。</li>
+</ul>
+<h3 id="稳定性设计">5.5 稳定性设计</h3>
+<ul>
+<li><strong>静态兜底</strong>：官方 API 不可用时，仍展示人工核验证据包；</li>
+<li><strong>AI 兜底</strong>：直答 API 失败时，保留人工结论，并提示“AI 复核未完成”；</li>
+<li><strong>缓存</strong>：搜索 10 分钟缓存，避免重复调用；</li>
+<li><strong>限流</strong>：verify 一次最多 8 条 claim，evidence 最多 24 条；</li>
+<li><strong>可回源</strong>：AI 引用的每个证据编号都能点回原帖/官方页面；</li>
+<li><strong>不承诺绝对正确</strong>：冲突处标“存疑”，把判断权交给人。</li>
+</ul>
+<hr />
+<h2 id="与知乎生态的契合度">6. 与知乎生态的契合度</h2>
+<h3 id="对搜索直答">6.1 对搜索/直答</h3>
+<ul>
+<li>在搜索结果旁增加“保鲜度”标识：已失效 / 存疑 / 仍有效；</li>
+<li>在直答答案里附“这篇攻略的补丁”；</li>
+<li>把“评论区高价值更新”作为召回信号，而不是只按赞同排序。</li>
+</ul>
+<h3 id="对创作者">6.2 对创作者</h3>
+<ul>
+<li>作者可以给自己高赞回答做“保鲜体检”，自动生成置顶补丁；</li>
+<li>读者看到“2026 补丁”，而不是在评论区追问“现在还行吗”；</li>
+<li>平台可以把“持续维护”变成创作者激励。</li>
+</ul>
+<h3 id="对社区">6.3 对社区</h3>
+<ul>
+<li>评论区考古把“亲测/失败/补充材料”变成结构化证据；</li>
+<li>让新回答有机会通过“更新了哪条 claim”获得曝光，而不是从 0 攒赞；</li>
+<li>形成“旧答案 + 新补丁”的长期知识资产。</li>
+</ul>
+<h3 id="为什么是知乎">6.4 为什么是知乎</h3>
+<ul>
+<li>知乎有大量“长尾高赞 + 长尾评论”，这是时效性问题的天然土壤；</li>
+<li>知乎有搜索、直答、评论、创作等完整内容链路；</li>
+<li>官方开放平台提供了可落地的 API，而不是只能做爬虫 demo。</li>
+</ul>
+<hr />
+<h2 id="创新点">7. 创新点</h2>
+<ol type="1">
+<li><strong>Claim-level 体检</strong>：不是总结全文，而是逐条判断“这句话现在还能不能信”。</li>
+<li><strong>评论区考古</strong>：把“被埋没的评论更新”变成一等证据，而不是附属信息。</li>
+<li><strong>补丁可回源</strong>：每条结论都有原话、日期、作者、链接、置信度。</li>
+<li><strong>AI × 人工对照</strong>：AI 复核与人工证据包并列展示，不一致时标“AI 有异议”，交给人裁决。</li>
+<li><strong>补丁也会过期</strong>：产品自带“复核时间”，承认结论有时效，而不是一次性真理。</li>
+<li><strong>可迁移</strong>：同一套 claim/evidence/patch 结构，可扩展到租房、报税、软件版本、留学、保险等任何有时效性的攻略。</li>
+</ol>
+<hr />
+<h2 id="评估指标">8. 评估指标</h2>
+<h3 id="准确性">准确性</h3>
+<ul>
+<li>每条 claim 至少 1 条证据；关键结论至少 2 条独立来源；</li>
+<li>人工抽检：结论与证据是否一致；</li>
+<li>AI 与人工一致率；不一致时是否给出可解释理由。</li>
+</ul>
+<h3 id="时效性">时效性</h3>
+<ul>
+<li>最新证据距今天数；</li>
+<li>官方来源占比；</li>
+<li>评论区更新被采纳数量；</li>
+<li>“补丁复核时间”是否展示。</li>
+</ul>
+<h3 id="体验">体验</h3>
+<ul>
+<li>从输入关键词到看到三色结论的时间；</li>
+<li>证据展开/收起、场景切换是否顺畅；</li>
+<li>移动端是否可用。</li>
+</ul>
+<h3 id="稳定性">稳定性</h3>
+<ul>
+<li>官方 API 失败时是否自动回退；</li>
+<li>直答失败时是否保留人工结论；</li>
+<li>冷启动/缓存命中耗时。</li>
+</ul>
+<p>当前实测：</p>
+<ul>
+<li>官方搜索：约 1–3 秒；</li>
+<li>直答复核：约 5–10 秒；</li>
+<li>失败回退：静态证据包可用；</li>
+<li>构建/ lint：通过。</li>
+</ul>
+<hr />
+<h2 id="路线图">9. 路线图</h2>
+<h3 id="mvp本次提交">MVP（本次提交）</h3>
+<ul>
+<li>两个场景：香港银行开户、日本签证；</li>
+<li>人工证据包 + 官方搜索实时样本 + 直答复核；</li>
+<li>证据时间线、补丁卡、置信度、回源链接；</li>
+<li>响应式 Web Demo。</li>
+</ul>
+<h3 id="下一步赛后-13-个月">下一步（赛后 1–3 个月）</h3>
+<ul>
+<li>扩展到 20–50 个高频时效场景（租房、报税、签证、软件版本、保险）；</li>
+<li>接入知乎 OAuth，支持“体检我的收藏夹/我的高赞回答”；</li>
+<li>增加“订阅补丁”：政策变化时通知用户；</li>
+<li>创作者后台：一键生成置顶补丁；</li>
+<li>与搜索/直答合作，做“保鲜度”标识。</li>
+</ul>
+<h3 id="长期">长期</h3>
+<ul>
+<li>成为“知乎内容的时效性层”：不改变内容生产，只给内容加一层可验证的时间戳；</li>
+<li>对外提供 API：给搜索引擎、社区、企业知识库做 freshness check。</li>
+</ul>
+<hr />
+<h2 id="风险与合规">10. 风险与合规</h2>
+<ul>
+<li><strong>不是专业建议</strong>：页面明确声明不构成银行、签证、法律建议，以官方最新公告为准。</li>
+<li><strong>不编造</strong>：AI 只能使用提供的证据；没有证据标“存疑”。</li>
+<li><strong>不泄露密钥</strong>：Access Secret 只在服务端环境变量，前端不可见。</li>
+<li><strong>版权与引用</strong>：只引用公开知乎内容的短摘要，保留作者、日期、原帖链接；不大量复制全文。</li>
+<li><strong>隐私</strong>：MVP 不收集用户身份信息；不接入真实用户数据。</li>
+<li><strong>配额</strong>：官方 API 5000 次/天；本地缓存 + 限流，避免滥用。</li>
+<li><strong>模型局限</strong>：直答可能误判；通过严格 JSON、证据编号、人工对照和“存疑”兜底降低风险。</li>
+</ul>
+<hr />
+<h2 id="团队与分工">11. 团队与分工</h2>
+<p>单人参赛：</p>
+<ul>
+<li>产品/场景：选题、用户访谈、证据包核验；</li>
+<li>前端：信息架构、交互、视觉；</li>
+<li>后端：官方 API 代理、缓存、错误处理；</li>
+<li>AI：Prompt 设计、JSON 校验、人工对照；</li>
+<li>内容：演示脚本、计划书、社区帖。</li>
+</ul>
+<p>AI 使用披露：</p>
+<ul>
+<li>代码、文案、部分证据摘要由 AI 辅助生成；</li>
+<li>关键政策与日期经人工核验，保留来源链接；</li>
+<li>运行时使用知乎直答 API 做 claim 复核；</li>
+<li>AI 结论仅作辅助，最终以原文和官方公告为准。</li>
+</ul>
+<hr />
+<h2 id="提交材料">12. 提交材料</h2>
+<ul class="task-list">
+<li><input type="checkbox" disabled="" checked="" />
+可运行 Demo（本地已跑通；提交时提供公网链接）</li>
+<li><input type="checkbox" disabled="" checked="" />
+产品说明计划书（本文）</li>
+<li><input type="checkbox" disabled="" checked="" />
+两个场景的证据包与时间线</li>
+<li><input type="checkbox" disabled="" checked="" />
+官方 API 接入（搜索 + 直答）</li>
+<li><input type="checkbox" disabled="" />
+公网部署（提交前完成）</li>
+<li><input type="checkbox" disabled="" />
+2–3 分钟 Demo 视频（选交）</li>
+<li><input type="checkbox" disabled="" />
+代码仓库（选交；提交时提供）</li>
+<li><input type="checkbox" disabled="" />
+知乎「想法」帖与报名表链接</li>
+</ul>
+<hr />
+<h2 id="附一句话电梯陈述">附：一句话电梯陈述</h2>
+<blockquote>
+<p>知乎的高赞回答正在变成“过期知识的长尾”。「攻略保鲜期」把旧攻略拆成可验证的断言，用评论区、最新回答和官方信息交叉核验，输出带证据的 2026 补丁；并且承认补丁本身也会过期，所以持续复核。</p>
+</blockquote>
+</body>
+</html>

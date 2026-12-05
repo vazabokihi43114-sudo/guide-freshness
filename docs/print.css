@@ -1,0 +1,153 @@
+#title-block-header {
+  display: none;
+}
+
+@page {
+  size: A4;
+  margin: 18mm 16mm 18mm 16mm;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  max-width: 100%;
+  margin: 0;
+  color: #252019;
+  background: #fffdf8;
+  font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
+  font-size: 10.5pt;
+  line-height: 1.75;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  color: #1d1a15;
+  font-family: "Songti SC", "SimSun", "Noto Serif SC", serif;
+  line-height: 1.35;
+  page-break-after: avoid;
+}
+
+h1 {
+  margin: 0 0 6mm;
+  padding-bottom: 4mm;
+  border-bottom: 2px solid #176b55;
+  font-size: 24pt;
+  letter-spacing: -0.02em;
+}
+
+h2 {
+  margin: 9mm 0 3mm;
+  padding-left: 3mm;
+  border-left: 4px solid #176b55;
+  font-size: 15pt;
+}
+
+h3 {
+  margin: 6mm 0 2mm;
+  font-size: 12.5pt;
+}
+
+p {
+  margin: 0 0 3mm;
+}
+
+blockquote {
+  margin: 4mm 0;
+  padding: 3mm 5mm;
+  border-left: 3px solid #c9a227;
+  background: #f7f0df;
+  color: #5a5348;
+}
+
+ul,
+ol {
+  margin: 0 0 3mm;
+  padding-left: 6mm;
+}
+
+li {
+  margin-bottom: 1.2mm;
+}
+
+table {
+  width: 100%;
+  margin: 3mm 0 5mm;
+  border-collapse: collapse;
+  font-size: 9.5pt;
+  page-break-inside: avoid;
+}
+
+th,
+td {
+  border: 1px solid #d9d2c4;
+  padding: 2mm 2.5mm;
+  text-align: left;
+  vertical-align: top;
+}
+
+th {
+  background: #efe8da;
+  font-weight: 700;
+}
+
+code {
+  padding: 0.2mm 1mm;
+  border-radius: 2px;
+  background: #f0ebe1;
+  font-family: "Cascadia Mono", Consolas, monospace;
+  font-size: 9pt;
+}
+
+pre {
+  overflow: hidden;
+  margin: 3mm 0 5mm;
+  padding: 3mm 4mm;
+  border: 1px solid #d9d2c4;
+  border-radius: 2mm;
+  background: #f7f3ea;
+  font-size: 8.5pt;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  page-break-inside: avoid;
+}
+
+pre code {
+  padding: 0;
+  background: transparent;
+}
+
+hr {
+  margin: 7mm 0;
+  border: 0;
+  border-top: 1px solid #d9d2c4;
+}
+
+a {
+  color: #176b55;
+  text-decoration: none;
+}
+
+strong {
+  color: #1d1a15;
+}
+
+.title {
+  margin-bottom: 2mm;
+}
+
+.subtitle,
+.author,
+.date {
+  color: #6f675b;
+}
+
+/* Keep tables and code blocks readable across pages */
+table,
+pre,
+blockquote {
+  page-break-inside: avoid;
+}
