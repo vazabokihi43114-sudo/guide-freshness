@@ -40,23 +40,24 @@ Token：https://kstation-token.event.zhihu.com/
 
 | 材料 | 是否必交 | 当前状态 |
 | --- | --- | --- |
-| 可运行体验链接（公网 Demo） | 必交 | ⏳ 待部署 |
+| 可运行体验链接（公网 Demo） | 必交 | ✅ `https://espresso-monday-resize.ngrok-free.dev/`（首次打开点 Visit Site） |
 | 产品说明计划书 | 必交 | ✅ `docs/攻略保鲜期-产品说明计划书.pdf`（10 页）；公网：`/product-plan.pdf` |
-| 代码仓库链接 | 选交加分 | ⏳ 待建仓库/整理 |
-| 项目演示视频（公开链接） | 选交加分 | ⏳ 待录制 |
+| 代码仓库链接 | 选交加分 | ✅ 已公开：`https://github.com/vazabokihi43114-sudo/guide-freshness` |
+| 项目演示视频（公开链接） | 选交加分 | ⏳ 待录制（可选） |
 
 补充：
 
-- [ ] Demo 链接可在无本地开发环境的情况下打开
-- [ ] 无登录功能（MVP 不需要测试账号）
+- [x] Demo 链接可在无本地开发环境的情况下打开
+- [x] 无登录功能（MVP 不需要测试账号）
 - [x] 第三方素材来源已注明（知乎公开内容 + 官方入口）
 - [x] AI 使用披露（见计划书与页面 footer）
-- [ ] 队伍信息、赛道信息准确
-- [ ] 项目页已发布，并分享到官方群/想法帖
-- [ ] 项目页封面/文案：`docs/cover.png` + `docs/PROJECT_PAGE.md`
-- [ ] 社区人气：项目页点赞/评论；OAuth 未接，使用量维度弱
+- [x] 队伍信息、赛道信息准确（AI × 知识与探索）
+- [x] 项目页已发布：`https://www.zhihu.com/hackathon/project/30307?activity_code=zhihu_hackathon_2026_p3`
+- [ ] 项目页分享到官方群/想法帖（待你发）
+- [x] 项目页封面/文案：`docs/cover.png` + `docs/PROJECT_PAGE.md`
+- [ ] 社区人气：项目页点赞/评论（待积累）；OAuth 未接，使用量维度弱
 - [ ] 视频优先横版 16:9（PRD 只支持横版）
-- [ ] 12/07 10:00 前完成提交；截止后不能修改替换
+- [x] 12/07 10:00 前已发布作品；截止前仍可编辑
 
 ## 技术检查
 
@@ -68,9 +69,9 @@ Token：https://kstation-token.event.zhihu.com/
 - [x] 10 分钟缓存；verify 最多 8 条 claim
 - [x] `npm run build` 通过
 - [x] `npm run lint` 通过
-- [ ] 公网环境变量已配置
-- [ ] 公网 `/api/zhihu/health` 返回 `hasSecret:true`
-- [ ] 公网搜索与 AI 复核实测
+- [x] 公网环境变量已配置（`vite preview` 读取 `.env`）
+- [x] 公网 `/api/zhihu/health` 返回 `hasSecret:true`
+- [x] 公网搜索与 AI 复核实测通过
 
 ## 产品检查
 

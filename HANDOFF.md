@@ -12,6 +12,9 @@
 
 ## 2. 当前状态
 
+- [x] **项目页已发布**：https://www.zhihu.com/hackathon/project/30307?activity_code=zhihu_hackathon_2026_p3
+- [x] **代码仓库已公开**：https://github.com/vazabokihi43114-sudo/guide-freshness
+- [x] **提交状态**：作品已发布在项目广场；截止前仍可编辑
 - [x] 两个场景：香港银行开户、日本签证
 - [x] 官方搜索 API：`zhihu_search`，按赞同/最新实时样本 + 精选评论
 - [x] 官方直答 API：`zhida-fast-1p5`，逐条 claim 复核
