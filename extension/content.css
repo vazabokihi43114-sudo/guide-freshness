@@ -66,7 +66,7 @@
   right: 0;
   z-index: 2147483647;
   display: flex;
-  width: 440px;
+  width: min(560px, 100vw);
   max-width: 100vw;
   height: 100vh;
   flex-direction: column;
@@ -104,7 +104,7 @@
   align-items: center;
   gap: 7px;
   font-family: Georgia, "Songti SC", "SimSun", serif;
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 700;
   letter-spacing: -0.02em;
 }
@@ -123,7 +123,7 @@
   background: var(--gf-green-soft);
   color: var(--gf-green);
   font-family: "Cascadia Code", Consolas, monospace;
-  font-size: 8px;
+  font-size: 10px;
   font-weight: 700;
   letter-spacing: 0;
 }
@@ -158,14 +158,14 @@
   padding: 2px 7px;
   background: var(--gf-amber);
   color: #fffdf8;
-  font-size: 8px;
+  font-size: 10px;
   font-weight: 700;
 }
 
 #guidefresh-panel .gf-alert p {
   margin: 5px 0 0;
   color: var(--gf-muted);
-  font-size: 9px;
+  font-size: 11px;
   line-height: 1.55;
 }
 
@@ -176,14 +176,14 @@
 }
 
 #guidefresh-panel .gf-body {
-  padding: 14px 16px 8px;
+  padding: 18px 20px 10px;
 }
 
 #guidefresh-panel .gf-kicker {
   margin: 0 0 5px;
   color: var(--gf-green);
   font-family: "Cascadia Code", Consolas, monospace;
-  font-size: 8px;
+  font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.12em;
 }
@@ -191,7 +191,7 @@
 #guidefresh-panel .gf-title {
   margin: 0;
   font-family: Georgia, "Songti SC", "SimSun", serif;
-  font-size: 22px;
+  font-size: 25px;
   line-height: 1.3;
   letter-spacing: -0.025em;
 }
@@ -199,17 +199,17 @@
 #guidefresh-panel .gf-meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px;
   margin-top: 7px;
   color: var(--gf-muted-2);
   font-family: "Cascadia Code", Consolas, monospace;
-  font-size: 8px;
+  font-size: 10px;
 }
 
 #guidefresh-panel .gf-summary {
-  margin: 9px 0 12px;
+  margin: 11px 0 15px;
   color: var(--gf-soft);
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.65;
 }
 
@@ -217,8 +217,8 @@
   border: 1px solid var(--gf-line);
   border-left: 3px solid var(--gf-amber);
   border-radius: 12px;
-  margin-bottom: 9px;
-  padding: 10px 11px;
+  margin-bottom: 12px;
+  padding: 14px 15px;
   background: var(--gf-card);
 }
 
@@ -244,14 +244,14 @@
 #guidefresh-panel .gf-index {
   color: var(--gf-muted-2);
   font-family: "Cascadia Code", Consolas, monospace;
-  font-size: 8px;
+  font-size: 10px;
 }
 
 #guidefresh-panel .gf-sev,
 #guidefresh-panel .gf-verdict {
   border-radius: 999px;
   padding: 2px 5px;
-  font-size: 7px;
+  font-size: 9px;
   font-weight: 700;
 }
 
@@ -277,15 +277,15 @@
   flex: 1 0 100%;
   margin: 5px 0 0;
   font-family: Georgia, "Songti SC", "SimSun", serif;
-  font-size: 14px;
+  font-size: 18px;
   line-height: 1.35;
   letter-spacing: -0.015em;
 }
 
 #guidefresh-panel .gf-compare {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  gap: 6px;
+  grid-template-columns: 1fr;
+  gap: 8px;
   align-items: stretch;
   margin-top: 8px;
 }
@@ -293,7 +293,7 @@
 #guidefresh-panel .gf-side {
   border: 1px solid var(--gf-line);
   border-radius: 8px;
-  padding: 7px 8px;
+  padding: 9px 10px;
 }
 
 #guidefresh-panel .gf-old {
@@ -311,27 +311,29 @@
   margin-bottom: 3px;
   color: var(--gf-muted-2);
   font-family: "Cascadia Code", Consolas, monospace;
-  font-size: 7px;
+  font-size: 9px;
 }
 
 #guidefresh-panel .gf-side p {
   margin: 0;
   color: var(--gf-soft);
-  font-size: 9px;
+  font-size: 11px;
   line-height: 1.55;
 }
 
 #guidefresh-panel .gf-arrow {
-  align-self: center;
+  justify-self: start;
+  transform: rotate(90deg);
+  margin-left: 4px;
   color: var(--gf-green);
   font-family: Georgia, serif;
-  font-size: 16px;
+  font-size: 18px;
 }
 
 #guidefresh-panel .gf-takeaway {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px;
+  grid-template-columns: 1fr;
+  gap: 8px;
   margin-top: 7px;
 }
 
@@ -347,7 +349,7 @@
 #guidefresh-panel .gf-action span {
   display: block;
   margin-bottom: 2px;
-  font-size: 7px;
+  font-size: 9px;
   font-weight: 700;
 }
 
@@ -363,7 +365,7 @@
 #guidefresh-panel .gf-action p {
   margin: 0;
   color: var(--gf-soft);
-  font-size: 9px;
+  font-size: 11px;
   line-height: 1.55;
 }
 
@@ -378,13 +380,13 @@
 #guidefresh-panel .gf-evidence-label {
   color: var(--gf-muted-2);
   font-family: "Cascadia Code", Consolas, monospace;
-  font-size: 7px;
+  font-size: 9px;
 }
 
 #guidefresh-panel .gf-evidence a,
 #guidefresh-panel .gf-evidence span {
   color: var(--gf-blue);
-  font-size: 7px;
+  font-size: 9px;
   text-decoration: underline;
   text-underline-offset: 2px;
 }
@@ -392,7 +394,7 @@
 #guidefresh-panel .gf-section-title {
   margin: 13px 0 6px;
   font-family: Georgia, "Songti SC", "SimSun", serif;
-  font-size: 15px;
+  font-size: 17px;
   letter-spacing: -0.02em;
 }
 
@@ -408,7 +410,7 @@
   position: relative;
   padding-left: 15px;
   color: var(--gf-soft);
-  font-size: 9px;
+  font-size: 11px;
   line-height: 1.55;
 }
 
@@ -433,7 +435,7 @@
   display: block;
   border: 1px solid var(--gf-line);
   border-radius: 8px;
-  padding: 7px 8px;
+  padding: 9px 10px;
   background: var(--gf-card);
   text-decoration: none;
 }
@@ -446,7 +448,7 @@
   display: block;
   color: var(--gf-muted-2);
   font-family: "Cascadia Code", Consolas, monospace;
-  font-size: 7px;
+  font-size: 9px;
 }
 
 #guidefresh-panel .gf-source strong {
@@ -454,7 +456,7 @@
   margin-top: 2px;
   color: var(--gf-ink);
   font-family: Georgia, "Songti SC", "SimSun", serif;
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.35;
 }
 
@@ -463,7 +465,7 @@
   overflow: hidden;
   margin: 3px 0 0;
   color: var(--gf-muted);
-  font-size: 8px;
+  font-size: 10px;
   line-height: 1.5;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -472,7 +474,7 @@
 #guidefresh-panel .gf-disclaimer {
   margin: 10px 0 0;
   color: var(--gf-muted-2);
-  font-size: 8px;
+  font-size: 10px;
   line-height: 1.55;
 }
 
@@ -520,7 +522,7 @@
 #guidefresh-panel .gf-error p {
   margin: 4px 0 7px;
   color: var(--gf-muted);
-  font-size: 9px;
+  font-size: 11px;
 }
 
 #guidefresh-panel .gf-footer {
@@ -533,12 +535,12 @@
   padding: 9px 16px;
   background: rgba(255, 253, 248, 0.92);
   color: var(--gf-muted-2);
-  font-size: 8px;
+  font-size: 10px;
 }
 
 #guidefresh-panel .gf-full {
   color: var(--gf-green);
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 2px;
