@@ -222,6 +222,28 @@
   background: var(--gf-card);
 }
 
+#guidefresh-panel .gf-extra {
+  display: none;
+}
+
+#guidefresh-panel .gf-extra.gf-extra-visible {
+  display: block;
+}
+
+#guidefresh-panel .gf-more {
+  display: block;
+  width: 100%;
+  border: 1px dashed var(--gf-green-line);
+  border-radius: 9px;
+  margin: 0 0 12px;
+  padding: 9px 10px;
+  background: var(--gf-green-soft);
+  color: var(--gf-green);
+  cursor: pointer;
+  font-size: 10px;
+  font-weight: 700;
+}
+
 #guidefresh-panel .gf-sev-high {
   border-left-color: var(--gf-red);
 }

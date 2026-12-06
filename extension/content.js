@@ -175,6 +175,20 @@ function renderAnalysis(panel, analysis) {
     body.appendChild(card)
   })
 
+  const diffCards = Array.from(body.querySelectorAll('.gf-diff'))
+  const extraCards = diffCards.slice(2)
+  if (extraCards.length) {
+    extraCards.forEach((card) => card.classList.add('gf-extra'))
+    const more = make('button', 'gf-more', `展开剩余 ${extraCards.length} 条`)
+    more.type = 'button'
+    more.addEventListener('click', () => {
+      const expanded = extraCards[0].classList.contains('gf-extra-visible')
+      extraCards.forEach((card) => card.classList.toggle('gf-extra-visible', !expanded))
+      more.textContent = expanded ? `展开剩余 ${extraCards.length} 条` : '收起'
+    })
+    body.appendChild(more)
+  }
+
   if (Array.isArray(analysis.checklist) && analysis.checklist.length) {
     body.appendChild(make('h3', 'gf-section-title', '出发前检查清单'))
     const list = make('ul', 'gf-checklist')
