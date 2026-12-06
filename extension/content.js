@@ -1,7 +1,8 @@
-// 攻略保鲜期 · 知乎页面浮动按钮
-// 公网 Demo：网页和 API 都走 ngrok 固定域名；首次打开点 Visit Site。
+// 攻略保鲜期 · 知乎体检扩展
+// 主形态：在知乎答案/文章页右侧直接弹出分析面板，不跳网页。
 const APP_BASE = 'https://espresso-monday-resize.ngrok-free.dev'
 const API_BASE = 'https://espresso-monday-resize.ngrok-free.dev'
+const PANEL_ID = 'guidefresh-panel'
 
 function getPageText() {
   const selectors = [
@@ -23,23 +24,201 @@ function getPageText() {
   return best.slice(0, 6000)
 }
 
-function openWithUrlFallback() {
-  const target = new URL(APP_BASE)
-  target.searchParams.set('from', 'zhihu')
-  target.searchParams.set('url', location.href)
-  target.searchParams.set('title', document.title)
-  window.open(target.toString(), '_blank', 'noopener,noreferrer')
+function make(tag, className, text) {
+  const node = document.createElement(tag)
+  if (className) node.className = className
+  if (text !== undefined) node.textContent = text
+  return node
+}
+
+function ensurePanel() {
+  let panel = document.getElementById(PANEL_ID)
+  if (panel) return panel
+
+  panel = document.createElement('aside')
+  panel.id = PANEL_ID
+  panel.innerHTML = `
+    <div class="gf-top">
+      <div class="gf-brand">
+        <span class="gf-mark" aria-hidden="true"></span>
+        <span>攻略保鲜期</span>
+        <span class="gf-badge">扩展</span>
+      </div>
+      <button class="gf-close" type="button" aria-label="关闭">×</button>
+    </div>
+    <div class="gf-alert">
+      <span class="gf-alert-badge">实验模式 · 证据有限</span>
+      <p>只基于当前页面正文 + 知乎官方搜索摘要，由 AI 自动抽取和判断；未经人工逐条核验，可能漏判/误判。签证、银行、法律、医疗等高风险决策，请以官方最新公告为准。</p>
+    </div>
+    <div class="gf-scroll">
+      <div class="gf-body">
+        <div class="gf-loading"><span class="gf-spinner" aria-hidden="true"></span>正在读取这篇回答 + 官方搜索…</div>
+      </div>
+      <div class="gf-footer">
+        <a class="gf-full" href="${APP_BASE}/" target="_blank" rel="noreferrer">打开完整报告 ↗</a>
+        <span>AI 可能错，请复核来源</span>
+      </div>
+    </div>
+  `
+
+  document.body.appendChild(panel)
+  panel.querySelector('.gf-close').addEventListener('click', () => {
+    panel.classList.remove('gf-open')
+  })
+  return panel
+}
+
+function setLoading(panel) {
+  const body = panel.querySelector('.gf-body')
+  body.replaceChildren()
+  const loading = make('div', 'gf-loading')
+  loading.append(make('span', 'gf-spinner'), document.createTextNode('正在读取这篇回答 + 官方搜索…'))
+  body.appendChild(loading)
+}
+
+function renderError(panel, message) {
+  const body = panel.querySelector('.gf-body')
+  body.replaceChildren()
+  const card = make('div', 'gf-error')
+  card.append(
+    make('strong', '', '实验分析没有完成'),
+    make('p', '', message || '请换一篇回答，或直接用网页版粘贴正文。'),
+  )
+  const link = make('a', 'gf-full', '打开网页版')
+  link.href = `${APP_BASE}/`
+  link.target = '_blank'
+  link.rel = 'noreferrer'
+  card.appendChild(link)
+  body.appendChild(card)
+}
+
+function verdictText(verdict) {
+  if (verdict === 'expired') return '已失效'
+  if (verdict === 'valid') return '仍有效'
+  return '存疑'
+}
+
+function renderAnalysis(panel, analysis) {
+  const body = panel.querySelector('.gf-body')
+  body.replaceChildren()
+
+  body.appendChild(make('p', 'gf-kicker', 'WHAT CHANGED / 2026'))
+  body.appendChild(make('h2', 'gf-title', analysis.title || '这篇知乎回答'))
+
+  const meta = make('div', 'gf-meta')
+  meta.append(
+    make('span', '', analysis.model || 'zhida-fast-1p5'),
+    make('span', '', `置信度 ${Math.round((analysis.confidence || 0) * 100)}%`),
+    make('span', '', `${(analysis.sources || []).length} 条实时样本`),
+  )
+  body.appendChild(meta)
+  body.appendChild(make('p', 'gf-summary', analysis.summary || ''))
+
+  const sourceById = new Map((analysis.sources || []).map((source) => [source.id, source]))
+
+  ;(analysis.diffs || []).forEach((diff, index) => {
+    const card = make('article', `gf-diff gf-sev-${diff.severity || 'medium'}`)
+    const head = make('div', 'gf-diff-head')
+    head.append(
+      make('span', 'gf-index', String(index + 1).padStart(2, '0')),
+      make('span', `gf-sev gf-sev-label-${diff.severity || 'medium'}`, diff.severity === 'high' ? '高风险' : diff.severity === 'low' ? '低风险' : '中风险'),
+      make('span', `gf-verdict gf-verdict-${diff.verdict || 'disputed'}`, verdictText(diff.verdict)),
+      make('h3', 'gf-change', diff.change || ''),
+    )
+    card.appendChild(head)
+
+    const compare = make('div', 'gf-compare')
+    const oldSide = make('div', 'gf-side gf-old')
+    oldSide.append(make('span', 'gf-side-label', '旧回答 · 你正在看的'), make('p', '', diff.oldQuote || ''))
+    const arrow = make('div', 'gf-arrow', '→')
+    arrow.setAttribute('aria-hidden', 'true')
+    const newSide = make('div', 'gf-side gf-new')
+    newSide.append(make('span', 'gf-side-label', '2025–2026 · 最新证据'), make('p', '', diff.newQuote || ''))
+    compare.append(oldSide, arrow, newSide)
+    card.appendChild(compare)
+
+    const takeaway = make('div', 'gf-takeaway')
+    const impact = make('div', 'gf-impact')
+    impact.append(make('span', '', '会怎么坑你'), make('p', '', diff.impact || ''))
+    const action = make('div', 'gf-action')
+    action.append(make('span', '', '现在怎么做'), make('p', '', diff.action || ''))
+    takeaway.append(impact, action)
+    card.appendChild(takeaway)
+
+    if (Array.isArray(diff.evidence) && diff.evidence.length) {
+      const evidence = make('div', 'gf-evidence')
+      evidence.appendChild(make('span', 'gf-evidence-label', '证据'))
+      diff.evidence.forEach((id) => {
+        const source = sourceById.get(id)
+        if (source && source.url) {
+          const link = make('a', '', `${id} · ${source.title || '来源'}`)
+          link.href = source.url
+          link.target = '_blank'
+          link.rel = 'noreferrer'
+          evidence.appendChild(link)
+        } else {
+          evidence.appendChild(make('span', '', id))
+        }
+      })
+      card.appendChild(evidence)
+    }
+
+    body.appendChild(card)
+  })
+
+  if (Array.isArray(analysis.checklist) && analysis.checklist.length) {
+    body.appendChild(make('h3', 'gf-section-title', '出发前检查清单'))
+    const list = make('ul', 'gf-checklist')
+    analysis.checklist.forEach((item) => list.appendChild(make('li', '', item)))
+    body.appendChild(list)
+  }
+
+  if (Array.isArray(analysis.sources) && analysis.sources.length) {
+    body.appendChild(make('h3', 'gf-section-title', '本次用到的实时样本'))
+    const sources = make('div', 'gf-sources')
+    analysis.sources.forEach((source) => {
+      if (!source.url) return
+      const link = make('a', 'gf-source')
+      link.href = source.url
+      link.target = '_blank'
+      link.rel = 'noreferrer'
+      link.append(
+        make('span', 'gf-source-top', `${source.id || ''} · ${source.date || ''} · ${source.votes || 0} 赞`),
+        make('strong', '', source.title || ''),
+        make('p', '', source.excerpt || ''),
+      )
+      sources.appendChild(link)
+    })
+    body.appendChild(sources)
+  }
+
+  body.appendChild(
+    make(
+      'p',
+      'gf-disclaimer',
+      '实验模式：AI 可能漏判/误判。我们保留来源和日期，是为了让你复核，而不是让你盲信。高风险决策请查官方公告。',
+    ),
+  )
+
+  const full = panel.querySelector('.gf-full')
+  full.href = `${APP_BASE}/?analysis=${encodeURIComponent(analysis.id)}`
 }
 
 async function checkPage(button, label) {
   const text = getPageText()
+  const panel = ensurePanel()
+  panel.classList.add('gf-open')
+  const scroller = panel.querySelector('.gf-scroll')
+  if (scroller) scroller.scrollTop = 0
+
   if (text.length < 80) {
-    openWithUrlFallback()
+    renderError(panel, '页面正文太短，无法分析。请打开一篇具体的回答/文章再试。')
     return
   }
 
   button.disabled = true
   label.textContent = '正在体检…'
+  setLoading(panel)
 
   try {
     const response = await fetch(`${API_BASE}/api/zhihu/analyze-page`, {
@@ -55,16 +234,12 @@ async function checkPage(button, label) {
       }),
     })
     const payload = await response.json().catch(() => null)
-    if (!response.ok || !payload?.ok || !payload?.data?.id) {
+    if (!response.ok || !payload?.ok || !payload?.data) {
       throw new Error(payload?.message || '分析失败')
     }
-    window.open(
-      `${APP_BASE}/?analysis=${encodeURIComponent(payload.data.id)}`,
-      '_blank',
-      'noopener,noreferrer',
-    )
-  } catch {
-    openWithUrlFallback()
+    renderAnalysis(panel, payload.data)
+  } catch (error) {
+    renderError(panel, error instanceof Error ? error.message : '分析失败，请稍后再试。')
   } finally {
     button.disabled = false
     label.textContent = '体检这篇攻略'
@@ -91,6 +266,11 @@ function mount() {
 
   button.append(dot, label)
   button.addEventListener('click', () => {
+    const panel = document.getElementById(PANEL_ID)
+    if (panel && panel.classList.contains('gf-open')) {
+      panel.classList.remove('gf-open')
+      return
+    }
     void checkPage(button, label)
   })
 

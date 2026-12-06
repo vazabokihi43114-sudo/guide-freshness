@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>攻略保鲜期 · 知乎体检扩展</title>
+    <meta
+      name="description"
+      content="在知乎答案页一键体检这篇攻略：读取当前页面正文，用知乎官方搜索 + 直答做实验性新旧对照。"
+    />
+    <style>
+      :root {
+        --ink: #15181a;
+        --soft: #343a3a;
+        --muted: #625c51;
+        --muted-2: #756e62;
+        --paper: #f3f0e8;
+        --card: #fffdf8;
+        --line: #ded6c7;
+        --green: #176b55;
+        --green-soft: #e1f1e9;
+        --amber: #855611;
+        --amber-soft: #f8ecd7;
+        --red: #b33a2b;
+        --red-soft: #f7e5df;
+        --blue: #245fb3;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
+        font-size: 15px;
+        line-height: 1.7;
+      }
+      a { color: inherit; }
+      .wrap { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
+      header {
+        border-bottom: 1px solid var(--line);
+        background: rgba(255, 253, 248, 0.82);
+        backdrop-filter: blur(10px);
+      }
+      .nav { display: flex; align-items: center; justify-content: space-between; min-height: 64px; gap: 12px; }
+      .brand { display: flex; align-items: center; gap: 9px; font-family: Georgia, "Songti SC", serif; font-size: 17px; font-weight: 700; }
+      .mark { width: 26px; height: 26px; border-radius: 8px; background: var(--ink); box-shadow: inset 0 -7px 0 rgba(255,253,248,.95); }
+      .brand small { color: var(--muted); font-family: "Microsoft YaHei", sans-serif; font-size: 10px; font-weight: 400; }
+      .nav a { color: var(--muted); font-size: 12px; text-decoration: none; }
+      .nav a:hover { color: var(--green); }
+      .hero { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 48px; align-items: center; padding: 64px 0 48px; }
+      .eyebrow { margin: 0; color: var(--green); font-family: "Cascadia Code", Consolas, monospace; font-size: 10px; font-weight: 700; letter-spacing: .14em; }
+      h1 { margin: 12px 0 0; font-family: Georgia, "Songti SC", serif; font-size: clamp(38px, 5vw, 64px); font-weight: 500; letter-spacing: -.045em; line-height: 1.08; }
+      h1 em { color: var(--green); font-style: normal; background: linear-gradient(transparent 65%, rgba(23,107,85,.16) 65%); }
+      .lede { max-width: 620px; margin: 18px 0 0; color: var(--soft); font-size: 16px; }
+      .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+      .btn { display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; padding: 11px 18px; font-size: 13px; font-weight: 700; text-decoration: none; }
+      .btn-primary { background: var(--ink); color: #fffdf8; }
+      .btn-primary:hover { background: var(--green); }
+      .btn-ghost { border: 1px solid var(--line); background: var(--card); color: var(--ink); }
+      .btn-ghost:hover { border-color: var(--green); color: var(--green); }
+      .note { margin: 14px 0 0; color: var(--muted-2); font-size: 11px; }
+      .shot { border: 1px solid var(--line); border-radius: 18px; background: var(--card); box-shadow: 0 24px 60px rgba(37,31,20,.14); overflow: hidden; transform: rotate(-1.2deg); }
+      .shot img { display: block; width: 100%; height: auto; }
+      .shot-caption { border-top: 1px solid var(--line); padding: 9px 12px; color: var(--muted); font-size: 10px; }
+      section { padding: 42px 0; }
+      .section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; border-top: 1px solid var(--line); padding-top: 28px; }
+      .section-head h2 { margin: 0; font-family: Georgia, "Songti SC", serif; font-size: 30px; letter-spacing: -.03em; }
+      .section-head p { max-width: 520px; margin: 0; color: var(--muted); font-size: 12px; }
+      .grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; margin-top: 20px; }
+      .card { border: 1px solid var(--line); border-radius: 14px; padding: 16px 17px; background: var(--card); }
+      .card .num { color: var(--green); font-family: "Cascadia Code", Consolas, monospace; font-size: 9px; }
+      .card h3 { margin: 7px 0 4px; font-family: Georgia, "Songti SC", serif; font-size: 18px; letter-spacing: -.02em; }
+      .card p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.7; }
+      .install { display: grid; grid-template-columns: 1.05fr .95fr; gap: 18px; margin-top: 20px; }
+      .steps { border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; background: var(--card); }
+      .steps ol { margin: 10px 0 0; padding-left: 20px; }
+      .steps li { margin-bottom: 9px; color: var(--soft); font-size: 12px; }
+      .steps code { border-radius: 4px; padding: 1px 5px; background: var(--paper); font-family: "Cascadia Code", Consolas, monospace; font-size: 10px; }
+      .experiment { border: 1px solid #e6c994; border-radius: 16px; padding: 18px 20px; background: var(--amber-soft); }
+      .badge { display: inline-block; border-radius: 999px; padding: 3px 8px; background: var(--amber); color: #fffdf8; font-size: 9px; font-weight: 700; }
+      .experiment h3 { margin: 8px 0 6px; font-family: Georgia, "Songti SC", serif; font-size: 20px; }
+      .experiment p { margin: 0 0 8px; color: var(--muted); font-size: 11px; line-height: 1.7; }
+      .links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+      .links a { color: var(--blue); font-size: 11px; text-decoration: underline; text-underline-offset: 2px; }
+      .faq { border-top: 1px solid var(--line); margin-top: 8px; padding-top: 24px; }
+      .faq details { border-bottom: 1px solid var(--line); padding: 12px 0; }
+      .faq summary { cursor: pointer; font-family: Georgia, "Songti SC", serif; font-size: 16px; }
+      .faq p { margin: 7px 0 0; color: var(--muted); font-size: 12px; }
+      footer { border-top: 1px solid var(--line); margin-top: 28px; padding: 24px 0 30px; color: var(--muted-2); font-size: 10px; }
+      @media (max-width: 900px) {
+        .hero, .install { grid-template-columns: 1fr; gap: 26px; }
+        .hero { padding-top: 44px; }
+        .grid { grid-template-columns: 1fr; }
+        .section-head { align-items: flex-start; flex-direction: column; }
+      }
+      @media (max-width: 560px) {
+        .wrap { width: calc(100% - 28px); }
+        .nav .links { display: none; }
+        h1 { font-size: 38px; }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap nav">
+        <div class="brand">
+          <span class="mark" aria-hidden="true"></span>
+          <span>攻略保鲜期 <small>GuideFresh · 知乎体检扩展</small></span>
+        </div>
+        <div class="links" style="display:flex;gap:16px;align-items:center;">
+          <a href="https://www.zhihu.com/hackathon/project/30307?activity_code=zhihu_hackathon_2026_p3" target="_blank" rel="noreferrer">项目页</a>
+          <a href="https://github.com/vazabokihi43114-sudo/guide-freshness" target="_blank" rel="noreferrer">GitHub</a>
+          <a href="#install">安装</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <section class="hero">
+        <div>
+          <p class="eyebrow">ZHIHU HACKATHON S3 / AI × 知识与探索</p>
+          <h1>在知乎答案页，<br /><em>一键体检这篇攻略。</em></h1>
+          <p class="lede">
+            你正在看的那篇高赞，可能已经过期了。「攻略保鲜期」读取当前页面正文，用知乎官方搜索取实时样本，再让直答抽出 3–5 条关键差距：会怎么坑你、现在怎么做、证据在哪。
+          </p>
+          <div class="actions">
+            <a class="btn btn-primary" href="guidefresh-extension.zip" download>下载扩展（Chrome / Edge）</a>
+            <a class="btn btn-ghost" href="#install">看安装步骤</a>
+            <a class="btn btn-ghost" href="https://espresso-monday-resize.ngrok-free.dev/" target="_blank" rel="noreferrer">先看网页示例</a>
+          </div>
+          <p class="note">实验模式 · 证据有限：只基于页面正文 + 官方搜索摘要，未经人工逐条核验；高风险决策以官方公告为准。</p>
+        </div>
+        <div class="shot">
+          <img src="../cover.png" alt="攻略保鲜期差异报告预览" />
+          <div class="shot-caption">旧回答 vs 2026 实际 · 影响 · 行动 · 检查清单</div>
+        </div>
+      </section>
+
+      <section>
+        <div class="section-head">
+          <h2>它不是“再总结一遍”</h2>
+          <p>普通问答从空白搜索框生成一段新答案；我们从你正在看的那篇旧回答出发，逐条做差分。</p>
+        </div>
+        <div class="grid">
+          <article class="card">
+            <span class="num">01</span>
+            <h3>就在答案页</h3>
+            <p>不用换站、不用重新搜。右下角点一下，右侧直接出现分析面板。</p>
+          </article>
+          <article class="card">
+            <span class="num">02</span>
+            <h3>先看会怎么坑你</h3>
+            <p>不是列一堆 claim，而是告诉你哪一句会让人白跑、被拒、多花钱，以及现在该怎么做。</p>
+          </article>
+          <article class="card">
+            <span class="num">03</span>
+            <h3>证据可回源</h3>
+            <p>每条差距都带旧回答原话、2026 实际、来源和日期；找不到足够新证据就标“存疑”。</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="install">
+        <div class="section-head">
+          <h2>安装：30 秒</h2>
+          <p>目前是未上架原型，用 Chrome / Edge 的开发者模式加载；不需要账号。</p>
+        </div>
+        <div class="install">
+          <div class="steps">
+            <strong>Chrome / Edge</strong>
+            <ol>
+              <li>下载并解压 <a href="guidefresh-extension.zip" download>guidefresh-extension.zip</a>。</li>
+              <li>打开 <code>chrome://extensions</code>（Edge 用 <code>edge://extensions</code>）。</li>
+              <li>开启右上角「开发者模式」。</li>
+              <li>点「加载已解压的扩展程序」，选择解压后的文件夹。</li>
+              <li>打开任意知乎答案/文章页，右下角点「体检这篇攻略」。</li>
+            </ol>
+            <p class="note">第一次分析约 5–15 秒；如果页面正文太短，会提示换一篇。</p>
+          </div>
+          <div class="experiment">
+            <span class="badge">实验模式 · 证据有限</span>
+            <h3>先把责任写清楚</h3>
+            <p>扩展只读取你当前页面的正文，加上知乎官方搜索返回的实时样本，由 AI 自动抽取和判断。它没有经过人工逐条核验，可能漏判、误判，或把旧内容当成新证据。</p>
+            <p>签证、银行、法律、医疗等高风险决策，请以官方最新公告为准。这个产品不构成专业建议。</p>
+            <div class="links">
+              <a href="https://www.zhihu.com/question/296398067/answer/3526080477" target="_blank" rel="noreferrer">香港开户示例页</a>
+              <a href="https://zhuanlan.zhihu.com/p/614535113" target="_blank" rel="noreferrer">日本签证示例页</a>
+              <a href="https://www.zhihu.com/hackathon/project/30307?activity_code=zhihu_hackathon_2026_p3" target="_blank" rel="noreferrer">项目页</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="section-head">
+          <h2>两个精修示例</h2>
+          <p>扩展会对任意知乎页面跑实验模式；这两个场景保留了人工核验的证据包，用来展示证据链能做到多深。</p>
+        </div>
+        <div class="grid">
+          <article class="card">
+            <span class="num">01 / HK</span>
+            <h3>香港银行开户</h3>
+            <p>2024 高赞说“敞开怀抱”；2025-06 汇丰线下收紧、2025-11 线上重开、2026-01 管理费、2026-05 通函。结论要按银行/账户/渠道/月份拆开。</p>
+          </article>
+          <article class="card">
+            <span class="num">02 / JP</span>
+            <h3>日本签证</h3>
+            <p>2023 清单要求在职证明 + 10 万冻结；2025 春季 10 年签实施、2026-07 费用上调；“取消在职证明”只对部分人群/领区成立。</p>
+          </article>
+          <article class="card">
+            <span class="num">03 / ANY</span>
+            <h3>任意页面 · 实验模式</h3>
+            <p>用香港租房样例验证过：能抽出佣金、押付、打厘印、水电押金、交钥匙等 5 条差距，并对证据不足的条目主动标“存疑”。</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="faq">
+        <div class="section-head">
+          <h2>常见问题</h2>
+          <p>先把边界说清楚，再谈能力。</p>
+        </div>
+        <details open>
+          <summary>为什么是扩展，而不是一个独立网站？</summary>
+          <p>因为用户的问题发生在知乎答案页。独立网站需要用户先离开知乎、再搜一次；扩展可以在他正在看的那篇旧回答上直接发起体检，不需要改变习惯。网页只保留完整报告和证据引擎的演示。</p>
+        </details>
+        <details>
+          <summary>它和“知乎 API + 大模型问答”有什么区别？</summary>
+          <p>问答从空白 query 生成一段新答案；我们从用户正在看的旧回答出发，逐条拆 claim，输出“旧说法 → 2026 实际 → 会怎么坑你 → 现在怎么做”，并保留评论区亲测、日期、来源和不确定性。它是审稿/差分，不是再写一篇攻略。</p>
+        </details>
+        <details>
+          <summary>AI 会不会编造？</summary>
+          <p>Prompt 只允许使用当前页面正文 + 官方搜索样本；没有足够证据就标“存疑”。但实验模式仍然可能漏判/误判，所以页面固定展示“证据有限”，高风险决策请查官方公告。</p>
+        </details>
+        <details>
+          <summary>为什么第一次打开网页示例会有 ngrok 提示？</summary>
+          <p>Demo 是黑客松临时隧道；点一次 “Visit Site” 即可。扩展本身通过 API 请求，不受这个提示影响。</p>
+        </details>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        攻略保鲜期 · GuideFresh · 知乎黑客松 S3 · AI × 知识与探索 ·
+        <a href="https://github.com/vazabokihi43114-sudo/guide-freshness" target="_blank" rel="noreferrer">代码仓库</a>
+      </div>
+    </footer>
+  </body>
+</html>
