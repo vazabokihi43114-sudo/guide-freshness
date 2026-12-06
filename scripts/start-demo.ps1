@@ -4,6 +4,11 @@ $log = Join-Path $env:TEMP 'opencode\demo-autostart.log'
 $npm = 'C:\Program Files\nodejs\npm.cmd'
 $ngrok = 'C:\Users\hp\AppData\Local\Microsoft\WindowsApps\ngrok.exe'
 
+$mutex = New-Object System.Threading.Mutex($false, 'Local\GuideFreshDemo')
+if (-not $mutex.WaitOne(0)) {
+  exit
+}
+
 function Write-DemoLog([string]$message) {
   $line = "$(Get-Date -Format o) $message"
   Add-Content -Path $log -Value $line -ErrorAction SilentlyContinue

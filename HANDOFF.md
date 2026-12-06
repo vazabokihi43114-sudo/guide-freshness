@@ -142,24 +142,29 @@ Netlify 的 Google 登录被浏览器安全策略拦截，暂时不折腾。当�
 
 ## 4.1 开机自启（已配置）
 
-已在当前用户的注册表 Run 项里加了：
+已配置三种冗余，登录 Windows 后都会尝试启动 `scripts/start-demo.ps1`：
 
-```text
-HKCU\Software\Microsoft\Windows\CurrentVersion\Run
-GuideFreshDemo = powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "C:\Users\hp\tansuo\guide-freshness\scripts\start-demo.ps1"
-```
+1. **计划任务**：`GuideFresh Demo`（AtLogOn，当前用户）；已实测可启动，状态 Running。
+2. **启动文件夹**：`%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup\GuideFreshDemo.vbs`。
+3. **注册表 Run 项**：`HKCU\Software\Microsoft\Windows\CurrentVersion\Run\GuideFreshDemo`。
 
-登录 Windows 后会自动运行 `scripts/start-demo.ps1`：
+脚本用 `Local\GuideFreshDemo` 互斥锁，保证只有一个循环在跑，不会重复启动多个 preview/ngrok。
 
-- 检查 5175 端口，没有 `vite preview` 就启动；
-- 检查 ngrok 4040 API，没有 `ngrok http 5175` 就启动；
-- 每 10 秒循环一次，掉线会自动拉起。
+脚本每 10 秒检查：
+
+- 5175 端口有没有 `vite preview`；
+- ngrok 4040 API 有没有 `ngrok http 5175`；
+- 掉了就自动拉起。
 
 不需要管理员权限。如果要取消自启：
 
 ```powershell
-Remove-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name 'GuideFreshDemo'
+Unregister-ScheduledTask -TaskName 'GuideFresh Demo' -Confirm:$false
+Remove-Item "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Startup\GuideFreshDemo.vbs" -ErrorAction SilentlyContinue
+Remove-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name 'GuideFreshDemo' -ErrorAction SilentlyContinue
 ```
+
+> 这是“登录后自启”。如果重启后停在锁屏、没有登录 Windows，脚本不会启动；登录后会自动恢复。
 
 ## 5. 如果公网 Demo 掉了，怎么重启
 
