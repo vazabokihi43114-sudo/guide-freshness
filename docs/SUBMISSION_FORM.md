@@ -5,11 +5,12 @@
 ## 基本信息
 
 - 项目名：攻略保鲜期（GuideFresh）
+- 已提交项目页：https://www.zhihu.com/hackathon/project/30307?activity_code=zhihu_hackathon_2026_p3
 - 赛道：AI × 知识与探索
 - 团队：单人（已建队）
 - 一句话：给知乎高赞攻略做时效性体检，输出带证据的 2026 补丁。
-- 公网 Demo：https://espresso-monday-resize.ngrok-free.dev/
-  - 第一次打开如出现 ngrok 提示，点 **Visit Site** 即可。
+- 公网 Demo：https://advertisements-kde-inspections-articles.trycloudflare.com/
+  - 备用（首次打开点 Visit Site）：https://espresso-monday-resize.ngrok-free.dev/
   - 临时隧道；如失效，请用本地 `npm run dev` 复现，或联系我重新开隧道。
 - 代码仓库：https://github.com/vazabokihi43114-sudo/guide-freshness
   - 当前为私有仓库；提交后可按要求公开或邀请评委。

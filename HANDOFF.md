@@ -2,13 +2,15 @@
 
 ## 1. 现在可用的链接
 
-- 公网 Demo（ngrok 稳定隧道）：https://espresso-monday-resize.ngrok-free.dev/
-- 公网产品说明 PDF：https://espresso-monday-resize.ngrok-free.dev/product-plan.pdf
+- **已提交项目页**：https://www.zhihu.com/hackathon/project/30307?activity_code=zhihu_hackathon_2026_p3
+- **项目页里的 Demo（Cloudflare）**：https://advertisements-kde-inspections-articles.trycloudflare.com/
+- **备用 Demo（ngrok，首次打开点 Visit Site）**：https://espresso-monday-resize.ngrok-free.dev/
+- 公网产品说明 PDF：https://advertisements-kde-inspections-articles.trycloudflare.com/product-plan.pdf
 - 本地 Demo：http://127.0.0.1:5175/
 - 代码仓库（已公开）：https://github.com/vazabokihi43114-sudo/guide-freshness
 - 产品说明 PDF 本地：`docs/攻略保鲜期-产品说明计划书.pdf`
 
-> 公网网页和扩展 API 都走 ngrok 稳定域名，指向这台电脑上的 `vite preview`。第一次用浏览器打开时如果出现 “You are about to visit…” 提示，点 **Visit Site** 即可。电脑关机/重启/ngrok 进程退出后需要重启 `ngrok http 5175`；域名通常会保持同一个，重启方法见第 5 节。为了不让电脑睡眠，已把“插电时睡眠”设为“从不”；可用 `powercfg /change standby-timeout-ac 30` 改回。
+> 项目页是官方提交入口，里面的作品链接目前指向 Cloudflare 临时隧道；扩展的分析 POST 走 ngrok（Cloudflare 会拦扩展来源的 POST）。两条隧道都指向这台机器。评审期间电脑要保持开机；如果 Cloudflare 隧道失效，可在 12/07 10:00 前把项目页作品链接换成 ngrok 备用地址。
 
 ## 2. 当前状态
 

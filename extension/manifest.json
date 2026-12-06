@@ -4,7 +4,8 @@
   "version": "0.2.1",
   "description": "在知乎答案页一键体检这篇攻略：读取当前页面正文，用官方搜索 + 直答做实验性新旧对照。",
   "host_permissions": [
-    "https://espresso-monday-resize.ngrok-free.dev/*"
+    "https://espresso-monday-resize.ngrok-free.dev/*",
+    "https://advertisements-kde-inspections-articles.trycloudflare.com/*"
   ],
   "content_scripts": [
     {
