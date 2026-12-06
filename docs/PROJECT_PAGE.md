@@ -10,8 +10,9 @@
 - 赛道：AI × 知识与探索
 - 队伍：单人（个人参赛）
 - 形态：Web App（React + Vite + TypeScript + 知乎开放平台 API）
-- Demo：https://advertisements-kde-inspections-articles.trycloudflare.com/
-  - 备用（首次打开点 Visit Site）：https://espresso-monday-resize.ngrok-free.dev/
+- Demo：https://espresso-monday-resize.ngrok-free.dev/
+  - 首次打开如出现 ngrok 提示，点 **Visit Site**
+  - 备用（Cloudflare，当前也活着）：https://advertisements-kde-inspections-articles.trycloudflare.com/
 - 产品说明 PDF：https://espresso-monday-resize.ngrok-free.dev/product-plan.pdf
 - 代码仓库：https://github.com/vazabokihi43114-sudo/guide-freshness（提交时按需公开）
 - 知乎扩展下载：https://espresso-monday-resize.ngrok-free.dev/guidefresh-extension.zip

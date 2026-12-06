@@ -37,26 +37,28 @@ AI × 知识与探索
 知乎黑客松、AI知识与探索、攻略保鲜期、信息核验、时效性
 
 【Demo】
-https://advertisements-kde-inspections-articles.trycloudflare.com/
+https://espresso-monday-resize.ngrok-free.dev/
+（首次打开如出现 ngrok 提示，点 Visit Site 即可）
 
 【产品说明 PDF】
-https://advertisements-kde-inspections-articles.trycloudflare.com/product-plan.pdf
+https://espresso-monday-resize.ngrok-free.dev/product-plan.pdf
 
 【项目页封面】
-https://advertisements-kde-inspections-articles.trycloudflare.com/cover.png
+https://espresso-monday-resize.ngrok-free.dev/cover.png
 
 【代码仓库】
 https://github.com/vazabokihi43114-sudo/guide-freshness
 
 【知乎扩展下载】
-https://advertisements-kde-inspections-articles.trycloudflare.com/guidefresh-extension.zip
+https://espresso-monday-resize.ngrok-free.dev/guidefresh-extension.zip
 
 【发群/想法帖短文案】
 【攻略保鲜期】高赞不等于最新。
 
 知乎的高赞攻略会一直排在搜索前排，但政策、门槛、价格会变；真正的更新常常埋在评论区中后段。我们给旧攻略做“时效性体检”：拆断言、挖评论、找官方新证，输出“已失效 / 存疑 / 仍有效”的补丁卡，每条都带原话、日期、来源和置信度。已接知乎官方搜索 + 直答 API，AI 与人工结论不一致会标出来。
 
-Demo：https://advertisements-kde-inspections-articles.trycloudflare.com/
+Demo：https://espresso-monday-resize.ngrok-free.dev/
+（首次打开如出现 ngrok 提示，点 Visit Site 即可）
 项目页：https://www.zhihu.com/hackathon/project/30307?activity_code=zhihu_hackathon_2026_p3
 
 欢迎体验、点赞、评论；如果你也搜到过过期攻略，评论区告诉我你最想给哪篇打补丁。

@@ -3,14 +3,15 @@
 ## 1. 现在可用的链接
 
 - **已提交项目页**：https://www.zhihu.com/hackathon/project/30307?activity_code=zhihu_hackathon_2026_p3
-- **项目页里的 Demo（Cloudflare）**：https://advertisements-kde-inspections-articles.trycloudflare.com/
-- **备用 Demo（ngrok，首次打开点 Visit Site）**：https://espresso-monday-resize.ngrok-free.dev/
-- 公网产品说明 PDF：https://advertisements-kde-inspections-articles.trycloudflare.com/product-plan.pdf
+- **项目页里的 Demo（ngrok 固定域名）**：https://espresso-monday-resize.ngrok-free.dev/
+  - 首次打开如出现 ngrok 提示，点 **Visit Site**
+- 备用 Demo（Cloudflare，当前也活着）：https://advertisements-kde-inspections-articles.trycloudflare.com/
+- 公网产品说明 PDF：https://espresso-monday-resize.ngrok-free.dev/product-plan.pdf
 - 本地 Demo：http://127.0.0.1:5175/
 - 代码仓库（已公开）：https://github.com/vazabokihi43114-sudo/guide-freshness
 - 产品说明 PDF 本地：`docs/攻略保鲜期-产品说明计划书.pdf`
 
-> 项目页是官方提交入口，里面的作品链接目前指向 Cloudflare 临时隧道；扩展的分析 POST 走 ngrok（Cloudflare 会拦扩展来源的 POST）。两条隧道都指向这台机器。评审期间电脑要保持开机；如果 Cloudflare 隧道失效，可在 12/07 10:00 前把项目页作品链接换成 ngrok 备用地址。
+> 项目页的「产品链接」按钮已指向 ngrok 固定域名；Windows 登录自启任务 `GuideFreshDemo` 会拉起 `vite preview` + `ngrok http 5175`。项目页描述里可能仍写着 Cloudflare 旧链接（编辑富文本没保存成功），以按钮为准。评审期间电脑要保持开机；重启后 ngrok 域名通常不变。
 
 ## 2. 当前状态
 
@@ -139,6 +140,27 @@ Netlify 的 Google 登录被浏览器安全策略拦截，暂时不折腾。当�
 
 如果之后能正常登录 Netlify（建议用 GitHub 或邮箱，不要用 Google），再部署稳定域名；否则直接用 ngrok 链接提交也行。提交表里的链接在截止前可以修改。
 
+## 4.1 开机自启（已配置）
+
+已在当前用户的注册表 Run 项里加了：
+
+```text
+HKCU\Software\Microsoft\Windows\CurrentVersion\Run
+GuideFreshDemo = powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "C:\Users\hp\tansuo\guide-freshness\scripts\start-demo.ps1"
+```
+
+登录 Windows 后会自动运行 `scripts/start-demo.ps1`：
+
+- 检查 5175 端口，没有 `vite preview` 就启动；
+- 检查 ngrok 4040 API，没有 `ngrok http 5175` 就启动；
+- 每 10 秒循环一次，掉线会自动拉起。
+
+不需要管理员权限。如果要取消自启：
+
+```powershell
+Remove-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name 'GuideFreshDemo'
+```
+
 ## 5. 如果公网 Demo 掉了，怎么重启
 
 ```powershell
@@ -155,7 +177,7 @@ ngrok http 5175
 
 ngrok 通常会保持同一个域名 `https://espresso-monday-resize.ngrok-free.dev`。如果域名变了，更新项目页的作品链接/描述里的 Demo 与 PDF 链接，并改 `extension/content.js` 的 `APP_BASE`/`API_BASE`、`extension/manifest.json` 的 `host_permissions`，重新打包扩展。
 
-也可以直接运行 `scripts/keep-preview.ps1` 让 preview 掉线后自动重启。
+也可以直接运行 `scripts/start-demo.ps1` 让 preview + ngrok 掉线后自动重启。
 
 ## 6. 重要提醒
 

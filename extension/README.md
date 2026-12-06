@@ -27,6 +27,6 @@
 
 ## 临时公网说明
 
-当前是黑客松临时部署：网页走 Cloudflare，扩展的分析 POST 走 ngrok。原因：Cloudflare 会拦截 `chrome-extension://` 来源的 POST；两个隧道指向同一台服务器，所以分析结果能在网页端按 ID 取回。
+当前是黑客松临时部署：网页和 API 都走 ngrok 固定域名，指向这台机器上的 `vite preview`。第一次用浏览器打开时，如果出现 ngrok 的 “You are about to visit…” 提示，点 **Visit Site** 即可。
 
-网页本身是 Cloudflare 链接，没有 ngrok 提示；只有扩展后台 POST 走 ngrok。正式部署时应换成稳定域名。
+用 ngrok 而不是临时 Cloudflare 隧道，是因为 ngrok 域名在重启后能保持同一个，配合 Windows 登录自启，评审期间更稳；代价是首次访问多一次点击。正式部署时应换成稳定域名。
