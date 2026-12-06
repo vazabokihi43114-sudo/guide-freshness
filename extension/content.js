@@ -1,7 +1,6 @@
 // 攻略保鲜期 · 知乎页面浮动按钮
-// 公网 Demo：网页在 Cloudflare，扩展的分析 POST 走 ngrok（Cloudflare 会拦扩展来源的 POST）。
-// 如果要换部署地址，只改这两行。
-const APP_BASE = 'https://lets-amanda-gives-expires.trycloudflare.com'
+// 公网 Demo：网页和 API 都走 ngrok 稳定域名；首次打开点 Visit Site。
+const APP_BASE = 'https://espresso-monday-resize.ngrok-free.dev'
 const API_BASE = 'https://espresso-monday-resize.ngrok-free.dev'
 
 function getPageText() {

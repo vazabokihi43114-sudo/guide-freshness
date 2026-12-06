@@ -8,15 +8,16 @@
 - 赛道：AI × 知识与探索
 - 团队：单人（已建队）
 - 一句话：给知乎高赞攻略做时效性体检，输出带证据的 2026 补丁。
-- 公网 Demo：https://lets-amanda-gives-expires.trycloudflare.com/
+- 公网 Demo：https://espresso-monday-resize.ngrok-free.dev/
+  - 第一次打开如出现 ngrok 提示，点 **Visit Site** 即可。
   - 临时隧道；如失效，请用本地 `npm run dev` 复现，或联系我重新开隧道。
 - 代码仓库：https://github.com/vazabokihi43114-sudo/guide-freshness
   - 当前为私有仓库；提交后可按要求公开或邀请评委。
 - 产品说明计划书：`docs/攻略保鲜期-产品说明计划书.pdf`（10 页）
-  - 公网 PDF：https://lets-amanda-gives-expires.trycloudflare.com/product-plan.pdf
+  - 公网 PDF：https://espresso-monday-resize.ngrok-free.dev/product-plan.pdf
 - 项目页文案：`docs/PROJECT_PAGE.md`
-- 项目页封面：https://lets-amanda-gives-expires.trycloudflare.com/cover.png
-- 知乎扩展：https://lets-amanda-gives-expires.trycloudflare.com/guidefresh-extension.zip
+- 项目页封面：https://espresso-monday-resize.ngrok-free.dev/cover.png
+- 知乎扩展：https://espresso-monday-resize.ngrok-free.dev/guidefresh-extension.zip
 - 演示视频：待录制（2–3 分钟，脚本见 `docs/DEMO_SCRIPT.md`）
 - 知乎「想法」帖：待发布（草稿见 `docs/IDEA_POST.md`）
 

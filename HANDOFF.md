@@ -2,13 +2,13 @@
 
 ## 1. 现在可用的链接
 
-- 公网 Demo（临时隧道）：https://lets-amanda-gives-expires.trycloudflare.com/
-- 公网产品说明 PDF：https://lets-amanda-gives-expires.trycloudflare.com/product-plan.pdf
+- 公网 Demo（ngrok 稳定隧道）：https://espresso-monday-resize.ngrok-free.dev/
+- 公网产品说明 PDF：https://espresso-monday-resize.ngrok-free.dev/product-plan.pdf
 - 本地 Demo：http://127.0.0.1:5175/
-- 代码仓库（私有）：https://github.com/vazabokihi43114-sudo/guide-freshness
+- 代码仓库（已公开）：https://github.com/vazabokihi43114-sudo/guide-freshness
 - 产品说明 PDF 本地：`docs/攻略保鲜期-产品说明计划书.pdf`
 
-> 公网 Demo 是 Cloudflare 临时隧道，指向这台电脑上的 `vite preview`。电脑关机/重启/隧道进程退出后链接会失效。为了不让电脑睡眠，已把“插电时睡眠”设为“从不”；可用 `powercfg /change standby-timeout-ac 30` 改回。
+> 公网网页和扩展 API 都走 ngrok 稳定域名，指向这台电脑上的 `vite preview`。第一次用浏览器打开时如果出现 “You are about to visit…” 提示，点 **Visit Site** 即可。电脑关机/重启/ngrok 进程退出后需要重启 `ngrok http 5175`；域名通常会保持同一个，重启方法见第 5 节。为了不让电脑睡眠，已把“插电时睡眠”设为“从不”；可用 `powercfg /change standby-timeout-ac 30` 改回。
 
 ## 2. 当前状态
 
@@ -43,14 +43,14 @@
 
 必交：
 
-- 可运行 Demo：`https://lets-amanda-gives-expires.trycloudflare.com/`
+- 可运行 Demo：`https://espresso-monday-resize.ngrok-free.dev/`
 - 产品说明计划书：上传 `docs/攻略保鲜期-产品说明计划书.pdf`，或填公网 PDF 链接
 
 选交加分：
 
 - 代码仓库：`https://github.com/vazabokihi43114-sudo/guide-freshness`（当前私有；如需公开，见 3.4）
 - 演示视频：2–3 分钟，脚本见 `docs/DEMO_SCRIPT.md`
-- 知乎扩展：`https://lets-amanda-gives-expires.trycloudflare.com/guidefresh-extension.zip`
+- 知乎扩展：`https://espresso-monday-resize.ngrok-free.dev/guidefresh-extension.zip`
 
 提交后：
 
@@ -114,7 +114,7 @@ gh repo edit vazabokihi43114-sudo/guide-freshness --visibility public --accept-v
 
 扩展已放在 `extension/`，公网下载：
 
-https://lets-amanda-gives-expires.trycloudflare.com/guidefresh-extension.zip
+https://espresso-monday-resize.ngrok-free.dev/guidefresh-extension.zip
 
 安装：
 
@@ -126,13 +126,13 @@ https://lets-amanda-gives-expires.trycloudflare.com/guidefresh-extension.zip
 
 扩展会在所有知乎答案/文章页显示按钮；点击后先跑「实验模式」，页面会明确标注证据有限。两个人工核验场景可在网页版直接切换查看。换 Demo 域名后，改 `extension/content.js` 第一行 `APP_BASE`/`API_BASE`，在扩展管理页点「重新加载」。
 
-> 当前临时部署：网页在 Cloudflare，扩展的分析 POST 走 ngrok（Cloudflare 会拦 `chrome-extension://` 来源的 POST）。两个隧道指向同一台机器，所以分析结果能在网页端按 ID 取回。如果扩展报错/ngrok 掉线，直接用网页版的「粘贴知乎正文，跑实验模式」。正式部署时应把网页和 API 放同一个域名。
+> 当前临时部署：网页和 API 都走 ngrok 同一个域名。如果扩展报错/ngrok 掉线，直接用网页版的「粘贴知乎正文，跑实验模式」。正式部署时应换成稳定域名。
 
 ## 4. 稳定部署（可选）
 
-Netlify 的 Google 登录被浏览器安全策略拦截，暂时不折腾。当前公网 Demo 用 Cloudflare 隧道，已可用。
+Netlify 的 Google 登录被浏览器安全策略拦截，暂时不折腾。当前公网网页和扩展 API 都用 ngrok 稳定域名。
 
-如果之后能正常登录 Netlify（建议用 GitHub 或邮箱，不要用 Google），再部署稳定域名；否则直接用 Cloudflare 链接提交也行。提交表里的链接在截止前可以修改。
+如果之后能正常登录 Netlify（建议用 GitHub 或邮箱，不要用 Google），再部署稳定域名；否则直接用 ngrok 链接提交也行。提交表里的链接在截止前可以修改。
 
 ## 5. 如果公网 Demo 掉了，怎么重启
 
@@ -145,16 +145,12 @@ npm run preview -- --host 127.0.0.1 --port 5175
 另开一个终端：
 
 ```powershell
-$exe = "$env:TEMP\cloudflared.exe"
-if (-not (Test-Path $exe)) {
-  Invoke-WebRequest -UseBasicParsing `
-    "https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-windows-amd64.exe" `
-    -OutFile $exe
-}
-& $exe tunnel --url http://127.0.0.1:5175 --no-autoupdate
+ngrok http 5175
 ```
 
-终端会打印一个新的 `https://*.trycloudflare.com` 链接。把提交表里的 Demo 链接更新成新地址。
+ngrok 通常会保持同一个域名 `https://espresso-monday-resize.ngrok-free.dev`。如果域名变了，更新项目页的作品链接/描述里的 Demo 与 PDF 链接，并改 `extension/content.js` 的 `APP_BASE`/`API_BASE`、`extension/manifest.json` 的 `host_permissions`，重新打包扩展。
+
+也可以直接运行 `scripts/keep-preview.ps1` 让 preview 掉线后自动重启。
 
 ## 6. 重要提醒
 

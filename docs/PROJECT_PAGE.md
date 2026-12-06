@@ -1,6 +1,6 @@
 # 知乎黑客松项目页 · 文案
 
-> 用于提交后生成的「项目页」/ 项目广场介绍。封面图：`docs/cover.png`（1200×675），公网：https://lets-amanda-gives-expires.trycloudflare.com/cover.png
+> 用于提交后生成的「项目页」/ 项目广场介绍。封面图：`docs/cover.png`（1200×675），公网：https://espresso-monday-resize.ngrok-free.dev/cover.png
 > 演示视频建议横版 16:9；竖版可先传到知乎再放链接。
 
 ## 基本信息
@@ -10,12 +10,13 @@
 - 赛道：AI × 知识与探索
 - 队伍：单人（个人参赛）
 - 形态：Web App（React + Vite + TypeScript + 知乎开放平台 API）
-- Demo：https://lets-amanda-gives-expires.trycloudflare.com/
-- 产品说明 PDF：https://lets-amanda-gives-expires.trycloudflare.com/product-plan.pdf
+- Demo：https://espresso-monday-resize.ngrok-free.dev/
+  - 第一次打开如出现 ngrok 提示，点 **Visit Site**。
+- 产品说明 PDF：https://espresso-monday-resize.ngrok-free.dev/product-plan.pdf
 - 代码仓库：https://github.com/vazabokihi43114-sudo/guide-freshness（提交时按需公开）
-- 知乎扩展下载：https://lets-amanda-gives-expires.trycloudflare.com/guidefresh-extension.zip
+- 知乎扩展下载：https://espresso-monday-resize.ngrok-free.dev/guidefresh-extension.zip
 - 项目页文案：`docs/PROJECT_PAGE.md`
-- 封面图：https://lets-amanda-gives-expires.trycloudflare.com/cover.png
+- 封面图：https://espresso-monday-resize.ngrok-free.dev/cover.png
 
 ## 一句话
 
