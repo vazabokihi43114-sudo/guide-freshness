@@ -32,6 +32,9 @@
 
 而且我们承认：补丁也会过期。所以产品里有一个“复核时间”，也接入了知乎官方搜索和直答 API——同一关键词按“赞同 / 最新”实时取样本，再让直答逐条复核；AI 和人工结论不一致时，会把分歧标出来，而不是假装确定。
 
+项目页：https://www.zhihu.com/hackathon/project/30307?activity_code=zhihu_hackathon_2026_p3  
+Demo：https://advertisements-kde-inspections-articles.trycloudflare.com/
+
 我是个人参赛，base 香港。如果你也搜到过过期攻略，点个赞；评论区告诉我你最想给哪篇攻略打补丁。
 
 #知乎黑客松 #AI知识与探索 #攻略保鲜期 #信息核验
