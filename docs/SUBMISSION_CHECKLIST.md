@@ -40,7 +40,7 @@ Token：https://kstation-token.event.zhihu.com/
 
 | 材料 | 是否必交 | 当前状态 |
 | --- | --- | --- |
-| 可运行体验链接（公网 Demo） | 必交 | ✅ 项目页：`https://www.zhihu.com/hackathon/project/30307?activity_code=zhihu_hackathon_2026_p3`；按钮 Demo：`https://espresso-monday-resize.ngrok-free.dev/`（首次点 Visit Site） |
+| 可运行体验链接（公网 Demo） | 必交 | ✅ 主入口（扩展安装页）：`https://vazabokihi43114-sudo.github.io/guide-freshness/extension/`；项目页按钮已指向；扩展 zip：`.../guidefresh-extension.zip`；网页完整报告：`https://espresso-monday-resize.ngrok-free.dev/` |
 | 产品说明计划书 | 必交 | ✅ `docs/攻略保鲜期-产品说明计划书.pdf`（10 页）；公网：`/product-plan.pdf` |
 | 代码仓库链接 | 选交加分 | ✅ 已公开：`https://github.com/vazabokihi43114-sudo/guide-freshness` |
 | 项目演示视频（公开链接） | 选交加分 | ⏳ 待录制（可选） |

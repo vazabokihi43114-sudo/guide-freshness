@@ -2,8 +2,11 @@
 
 ## 1. 现在可用的链接
 
+- **主入口｜扩展安装页（GitHub Pages，稳定）**：https://vazabokihi43114-sudo.github.io/guide-freshness/extension/
+- **扩展 zip（稳定）**：https://vazabokihi43114-sudo.github.io/guide-freshness/extension/guidefresh-extension.zip
 - **已提交项目页**：https://www.zhihu.com/hackathon/project/30307?activity_code=zhihu_hackathon_2026_p3
-- **项目页里的 Demo（ngrok 固定域名）**：https://espresso-monday-resize.ngrok-free.dev/
+  - 项目页「产品链接」按钮已指向扩展安装页
+- **网页完整报告（ngrok）**：https://espresso-monday-resize.ngrok-free.dev/
   - 首次打开如出现 ngrok 提示，点 **Visit Site**
 - 备用 Demo（Cloudflare，当前也活着）：https://advertisements-kde-inspections-articles.trycloudflare.com/
 - 公网产品说明 PDF：https://espresso-monday-resize.ngrok-free.dev/product-plan.pdf
@@ -11,7 +14,7 @@
 - 代码仓库（已公开）：https://github.com/vazabokihi43114-sudo/guide-freshness
 - 产品说明 PDF 本地：`docs/攻略保鲜期-产品说明计划书.pdf`
 
-> 项目页的「产品链接」按钮已指向 ngrok 固定域名；Windows 登录自启任务 `GuideFreshDemo` 会拉起 `vite preview` + `ngrok http 5175`。项目页描述里可能仍写着 Cloudflare 旧链接（编辑富文本没保存成功），以按钮为准。评审期间电脑要保持开机；重启后 ngrok 域名通常不变。
+> **主形态是知乎扩展**：在任意知乎答案/文章页右侧弹出分析面板，不跳网页。扩展的安装页/zip 放在 GitHub Pages，稳定可访问；扩展分析接口走 ngrok，Windows 登录自启任务 `GuideFreshDemo` 会拉起 `vite preview` + `ngrok http 5175`。网页只保留完整报告和证据引擎演示。
 
 ## 2. 当前状态
 

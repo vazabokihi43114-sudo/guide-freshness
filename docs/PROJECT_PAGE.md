@@ -5,19 +5,20 @@
 
 ## 基本信息
 
-- 项目名：攻略保鲜期
+- 项目名：攻略保鲜期 · 知乎体检扩展
 - 英文名：GuideFresh
 - 赛道：AI × 知识与探索
 - 队伍：单人（个人参赛）
-- 形态：Web App（React + Vite + TypeScript + 知乎开放平台 API）
-- Demo：https://espresso-monday-resize.ngrok-free.dev/
+- 形态：知乎 MV3 扩展（页面右侧分析面板）+ Web 证据引擎/完整报告
+- 主入口（扩展安装页）：https://vazabokihi43114-sudo.github.io/guide-freshness/extension/
+- 扩展 zip：https://vazabokihi43114-sudo.github.io/guide-freshness/extension/guidefresh-extension.zip
+- 网页完整报告：https://espresso-monday-resize.ngrok-free.dev/
   - 首次打开如出现 ngrok 提示，点 **Visit Site**
   - 备用（Cloudflare，当前也活着）：https://advertisements-kde-inspections-articles.trycloudflare.com/
 - 产品说明 PDF：https://espresso-monday-resize.ngrok-free.dev/product-plan.pdf
-- 代码仓库：https://github.com/vazabokihi43114-sudo/guide-freshness（提交时按需公开）
-- 知乎扩展下载：https://espresso-monday-resize.ngrok-free.dev/guidefresh-extension.zip
-- 项目页文案：`docs/PROJECT_PAGE.md`
-- 封面图：https://espresso-monday-resize.ngrok-free.dev/cover.png
+- 代码仓库（已公开）：https://github.com/vazabokihi43114-sudo/guide-freshness
+- 项目页：https://www.zhihu.com/hackathon/project/30307?activity_code=zhihu_hackathon_2026_p3
+- 封面图：https://vazabokihi43114-sudo.github.io/guide-freshness/cover.png
 
 ## 一句话
 

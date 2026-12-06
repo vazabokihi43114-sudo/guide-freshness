@@ -12,16 +12,25 @@ function getPageText() {
     '.RichText.ztext',
   ]
 
-  let best = ''
+  const candidates = []
   for (const selector of selectors) {
     document.querySelectorAll(selector).forEach((element) => {
       const text = (element.innerText || '').trim()
-      if (text.length > best.length) best = text
+      if (text.length > 80) candidates.push({ element, text })
     })
   }
 
-  if (!best) best = (document.body.innerText || '').trim()
-  return best.slice(0, 6000)
+  if (candidates.length) {
+    const center = window.innerHeight / 2
+    candidates.sort((a, b) => {
+      const aTop = a.element.getBoundingClientRect().top
+      const bTop = b.element.getBoundingClientRect().top
+      return Math.abs(aTop - center) - Math.abs(bTop - center)
+    })
+    return candidates[0].text.slice(0, 6000)
+  }
+
+  return (document.body.innerText || '').trim().slice(0, 6000)
 }
 
 function make(tag, className, text) {
