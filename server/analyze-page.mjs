@@ -97,6 +97,21 @@ function buildSources(items) {
   }))
 }
 
+function isHistoricalOnly(quote) {
+  const text = String(quote || '')
+  const hasPast = /(20\d{2}\s*年?\s*之前|之前|以前|当时|过去|此前|早年)/.test(text)
+  const hasCurrent = /(现在|目前|当前|今天|如今|仍然|仍|至今)/.test(text)
+  return hasPast && !hasCurrent
+}
+
+function stripHistoricalSentences(text) {
+  const source = String(text || '')
+  const sentences = source.split(/(?<=[。！？!?；;\n])/g)
+  const kept = sentences.filter((sentence) => !isHistoricalOnly(sentence))
+  const cleaned = kept.join('').trim()
+  return cleaned.length >= 40 ? cleaned : source
+}
+
 function buildPrompt({ title, url, text, sources }) {
   const sourceLines = sources.map((source) => {
     return `[${source.id}] ${source.date} ${source.votes}赞 ${source.comments}评论：${source.title}｜${source.excerpt}`
@@ -109,13 +124,13 @@ function buildPrompt({ title, url, text, sources }) {
 旧页面标题：${clip(title, 160)}
 旧页面 URL：${clip(url, 300)}
 旧页面正文（可能被截断）：
-${clip(text, 5200)}
+${clip(stripHistoricalSentences(text), 5200)}
 
 知乎官方搜索实时样本（按赞同 + 按最新合并，可能有重复）：
 ${sourceLines.join('\n') || '（没有搜索到实时样本）'}
 
 任务：
-1. 从旧页面正文中找出 3–5 条最容易让人白跑、被拒、多花钱、做错决定的时效性断言。只选具体政策、门槛、价格、材料、流程、版本、截止时间；不要选情绪、广告、玩梗。
+1. 从旧页面正文中找出 3–5 条最容易让人白跑、被拒、多花钱、做错决定的时效性断言。包括具体政策、门槛、价格、材料、流程、版本、截止时间，也包括对流程/难度/通过率的经验判断（如“系统打分”“某地难度高”“必须按某顺序刷签”）。作者明确限定为过去的历史背景、定义、科普要跳过；不要选情绪、广告、玩梗。
 2. 对照实时样本，判断每条现在是否仍成立。证据冲突、来源单一、只覆盖部分人群/领区 → disputed；至少两条独立证据一致显示已变化 → expired；证据一致支持 → valid。
 3. 输出严格 JSON，不要 Markdown 代码块，不要额外解释：
 {"summary":"一句话总评，<=80字","diffs":[{"oldQuote":"旧页面原句或近原句","newQuote":"2025-2026 最新证据综合，<=100字","change":"变化点，<=50字","impact":"会怎么坑你，<=60字","action":"现在怎么做，<=60字","severity":"high|medium|low","evidence":["L1","L2"],"verdict":"expired|disputed|valid"}],"checklist":["3-6条出发前检查项"],"confidence":0.0}
@@ -130,8 +145,14 @@ ${sourceLines.join('\n') || '（没有搜索到实时样本）'}
 - 如果最高风险项是 high/disputed 或 expired，summary 必须先写这个风险，不能以“核心仍成立/旧文逻辑仍成立”开头。
 - 政策、法律、签证、医疗类断言，如果没有官方来源（政府/使领馆/监管机构），不能写“仍成立”；只能写“部分逻辑可参考，但需官方核验”，并标 disputed。
 - 旧文出现“都是/一定/直接过/包过/永远”等绝对化表述时，默认 disputed，除非有官方或强证据；不要判 valid。
+- 只抽取作者当作“现在仍然成立、建议读者照做”的断言。以下情况不要输出为 diff：
+  · 作者已经明确限定为过去（如“2020年之前”“以前”“当时”“过去”“此前”）；
+  · 作者已经自己说明“现在不一样了/后来变了”；
+  · 纯历史背景、定义、科普。
+  如果旧文用过去对比现在，只核验作者对“现在”的判断，不要把过去的事实当成过期断言。
 - 如果是美签/赴美生子类主题，必须提示用户核查 2020 年起美国对以生子为主要目的的 B 签证的额外限制；旧文“诚实签直接过”不能判 valid。
-- 对“查拒签原因/洗档”类说法：可以支持“没有官方渠道查具体原因/洗档”，但不要支持“所有中介都是骗子”这种绝对化表述；后者应 disputed。`
+- 对“查拒签原因/洗档”类说法：可以支持“没有官方渠道查具体原因/洗档”，但不要支持“所有中介都是骗子”这种绝对化表述；后者应 disputed。
+- summary 只能概括 diffs 中实际列出的条目；不要提被跳过的历史背景，也不要引入输入中没有的断言。`
 }
 
 function normalize(parsed, input, sources) {
@@ -164,30 +185,54 @@ function normalize(parsed, input, sources) {
         evidence,
       }
     })
-    .filter((item) => item.oldQuote && item.change)
+    .filter((item) => item.oldQuote && item.change && !isHistoricalOnly(item.oldQuote))
+    .filter(
+      (item, index, list) =>
+        list.findIndex(
+          (other) => other.oldQuote.slice(0, 30) === item.oldQuote.slice(0, 30),
+        ) === index,
+    )
     .slice(0, 5)
 
-  if (diffs.length === 0) {
-    throw new Error('没有从这篇回答里抽出可核验的断言，换一篇试试。')
-  }
+  const noCurrentClaims = diffs.length === 0
 
-  const checklist = Array.isArray(parsed?.checklist)
-    ? parsed.checklist.map((item) => clip(item, 100)).filter(Boolean).slice(0, 6)
-    : []
+  const checklist = noCurrentClaims
+    ? []
+    : Array.isArray(parsed?.checklist)
+      ? parsed.checklist.map((item) => clip(item, 100)).filter(Boolean).slice(0, 6)
+      : []
 
   const confidence = Number(parsed?.confidence)
+  const modelSummary = clip(parsed?.summary, 180) || '已完成实验性分析。'
+  const diffText = diffs
+    .map((item) => `${item.oldQuote} ${item.newQuote} ${item.change}`)
+    .join(' ')
+  const historicalTerms = /(赴美生子|诚实签|2020|之前|以前|过去)/
+  const summary =
+    diffs.length > 0 &&
+    historicalTerms.test(modelSummary) &&
+    !historicalTerms.test(diffText)
+      ? `需要按官方口径复核：${diffs
+          .slice(0, 3)
+          .map((item) => item.change)
+          .join('；')}。`
+      : modelSummary
 
   return {
     id: input.id,
     title: clip(input.title, 160) || '未命名知乎页面',
     url: input.url,
     query: input.query,
-    summary: clip(parsed?.summary, 180) || '已完成实验性分析。',
+    summary: noCurrentClaims
+      ? '这篇主要是历史背景或作者已自行标注时效，没有发现需要补丁的当前断言。'
+      : summary,
     diffs,
     checklist,
-    confidence: Number.isFinite(confidence)
-      ? Math.min(1, Math.max(0, confidence))
-      : 0.5,
+    confidence: noCurrentClaims
+      ? 0.4
+      : Number.isFinite(confidence)
+        ? Math.min(1, Math.max(0, confidence))
+        : 0.5,
     sources,
     oldExcerpt: clip(input.text, 700),
     experimental: true,
