@@ -15,10 +15,13 @@ function Write-DemoLog([string]$message) {
 }
 
 Write-DemoLog 'autostart loop started'
+$lastPreviewStart = [datetime]::MinValue
+$lastNgrokStart = [datetime]::MinValue
 
 while ($true) {
   $preview = Get-NetTCPConnection -LocalPort 5175 -State Listen -ErrorAction SilentlyContinue
-  if (-not $preview) {
+  if (-not $preview -and ((Get-Date) - $lastPreviewStart).TotalSeconds -gt 30) {
+    $lastPreviewStart = Get-Date
     Write-DemoLog 'preview not running; starting'
     Start-Process -FilePath $npm `
       -ArgumentList 'run','preview','--','--host','127.0.0.1','--port','5175' `
@@ -33,7 +36,8 @@ while ($true) {
     $ngrokRunning = $false
   }
 
-  if (-not $ngrokRunning) {
+  if (-not $ngrokRunning -and ((Get-Date) - $lastNgrokStart).TotalSeconds -gt 20) {
+    $lastNgrokStart = Get-Date
     Write-DemoLog 'ngrok not running; starting'
     Start-Process -FilePath $ngrok -ArgumentList 'http','5175','--log=stdout' -WindowStyle Hidden
   }
