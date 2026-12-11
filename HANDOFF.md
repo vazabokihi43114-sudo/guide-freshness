@@ -15,13 +15,13 @@
 - 代码仓库（已公开）：https://github.com/vazabokihi43114-sudo/guide-freshness
 - 产品说明 PDF 本地：`docs/攻略保鲜期-产品说明计划书.pdf`
 
-> **主形态是知乎扩展**：在任意知乎答案/文章页右侧弹出分析面板，不跳网页。扩展的安装页/zip 放在 GitHub Pages，稳定可访问；扩展分析接口走 ngrok，Windows 登录自启任务 `GuideFreshDemo` 会拉起 `vite preview` + `ngrok http 5175`。网页只保留完整报告和证据引擎演示。
+> **主形态是知乎扩展**：在任意知乎答案/文章页右侧弹出分析面板，不跳网页。香港开户 / 日本签证两个精修场景内置证据包，**离线秒开**；其他页面走实验模式，才需要 ngrok + 官方 API。扩展的安装页/zip 放在 GitHub Pages，稳定可访问；Windows 登录自启任务 `GuideFreshDemo` 会拉起 `vite preview` + `ngrok http 5175`，只影响实验模式。网页只保留完整报告和证据引擎演示。
 
 ## 2. 当前状态
 
 - [x] **项目页已发布**：https://www.zhihu.com/hackathon/project/30307?activity_code=zhihu_hackathon_2026_p3
 - [x] **代码仓库已公开**：https://github.com/vazabokihi43114-sudo/guide-freshness
-- [x] **提交状态**：作品已发布在项目广场；截止前仍可编辑
+- [x] **提交状态**：作品已发布并锁定；扩展安装页 / zip / 离线演示页仍可更新
 - [x] 两个场景：香港银行开户、日本签证
 - [x] 官方搜索 API：`zhihu_search`，按赞同/最新实时样本 + 精选评论
 - [x] 官方直答 API：`zhida-fast-1p5`，逐条 claim 复核
@@ -38,6 +38,8 @@
 - [x] 提交提醒：12/07 08:30（北京时间）
 
 ## 3. 还需要你做的 4 件事
+
+> 以下是提交前的历史记录，已完成的不再需要操作；决赛准备直接看第 6 节。
 
 ### 3.1 发布知乎「想法」帖（越早越好）
 
