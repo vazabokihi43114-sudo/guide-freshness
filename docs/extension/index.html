@@ -122,15 +122,15 @@
           <p class="eyebrow">ZHIHU HACKATHON S3 / AI × 知识与探索</p>
           <h1>在知乎答案页，<br /><em>一键体检这篇攻略。</em></h1>
           <p class="lede">
-            你正在看的那篇高赞，可能已经过期了。「攻略保鲜期」读取当前页面正文，用知乎官方搜索取实时样本，再让直答抽出 3–5 条关键差距：会怎么坑你、现在怎么做、证据在哪。
+            你正在看的那篇高赞，可能已经过期了。「攻略保鲜期」读取当前页面正文，用知乎官方搜索取实时样本，再让直答抽出 3–5 条关键差距：会怎么坑你、现在怎么做、证据在哪。香港开户 / 日本签证两个精修场景已内置人工证据包，<strong>离线也能秒开</strong>。
           </p>
           <div class="actions">
-            <a class="btn btn-primary" href="guidefresh-extension.zip?v=0.3.2" download>下载扩展（Chrome / Edge）</a>
+            <a class="btn btn-primary" href="guidefresh-extension.zip?v=0.4.0" download>下载扩展（Chrome / Edge）</a>
             <a class="btn btn-ghost" href="#install">看安装步骤</a>
+            <a class="btn btn-ghost" href="../demo/offline-hk-answer-3526080477.html" target="_blank" rel="noreferrer">离线演示页（香港）</a>
             <a class="btn btn-ghost" href="product-plan.pdf" target="_blank" rel="noreferrer">产品说明 PDF</a>
-            <a class="btn btn-ghost" href="https://espresso-monday-resize.ngrok-free.dev/" target="_blank" rel="noreferrer">先看网页示例</a>
           </div>
-          <p class="note">实验模式 · 证据有限：只基于页面正文 + 官方搜索摘要，未经人工逐条核验；高风险决策以官方公告为准。</p>
+          <p class="note">精修场景 · 人工核验：香港开户 / 日本签证内置人工证据包，离线秒开。其他页面走实验模式 · 证据有限：只基于页面正文 + 官方搜索摘要，高风险决策以官方公告为准。</p>
         </div>
         <div class="shot">
           <img src="../cover.png" alt="攻略保鲜期差异报告预览" />
@@ -171,13 +171,13 @@
           <div class="steps">
             <strong>Chrome / Edge</strong>
             <ol>
-              <li>下载并解压 <a href="guidefresh-extension.zip?v=0.3.2" download>guidefresh-extension.zip</a>。</li>
+              <li>下载并解压 <a href="guidefresh-extension.zip?v=0.4.0" download>guidefresh-extension.zip</a>。</li>
               <li>打开 <code>chrome://extensions</code>（Edge 用 <code>edge://extensions</code>）。</li>
               <li>开启右上角「开发者模式」。</li>
               <li>点「加载已解压的扩展程序」，选择解压后的文件夹。</li>
               <li>打开任意知乎答案/文章页，右下角点「体检这篇攻略」。</li>
             </ol>
-            <p class="note">第一次分析约 5–15 秒；如果页面正文太短，会提示换一篇。</p>
+            <p class="note">香港/日本精修场景离线秒开；其他页面走实验模式，首次分析约 5–15 秒。页面正文太短会提示换一篇。</p>
           </div>
           <div class="experiment">
             <span class="badge">实验模式 · 证据有限</span>
@@ -196,7 +196,7 @@
       <section>
         <div class="section-head">
           <h2>两个精修示例</h2>
-          <p>扩展会对任意知乎页面跑实验模式；这两个场景保留了人工核验的证据包，用来展示证据链能做到多深。</p>
+          <p>扩展会对任意知乎页面跑实验模式；这两个场景内置了人工核验的证据包，点击后直接读本地数据、不请求网络，用来展示证据链能做到多深，也保证现场断网可演示。</p>
         </div>
         <div class="grid">
           <article class="card">
@@ -237,6 +237,10 @@
         <details>
           <summary>为什么第一次打开网页示例会有 ngrok 提示？</summary>
           <p>Demo 是黑客松临时隧道；点一次 “Visit Site” 即可。扩展本身通过 API 请求，不受这个提示影响。</p>
+        </details>
+        <details>
+          <summary>现场没有网络怎么办？</summary>
+          <p>香港开户 / 日本签证是精修场景，证据包直接内置在扩展里，点击后不请求任何接口，断网也能秒开。其他页面需要联网走实验模式；决赛演示以这两个精修场景为主。安装页还提供了可离线打开的本地 HTML 演示页。</p>
         </details>
       </section>
     </main>

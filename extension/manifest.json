@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "攻略保鲜期 · 知乎体检扩展",
-  "version": "0.3.2",
-  "description": "在知乎答案页点一下，右侧直接看这篇旧回答和 2026 实际的 3–5 个关键差距、影响和检查清单。实验模式，证据有限。",
+  "version": "0.4.0",
+  "description": "在知乎答案页点一下，右侧直接看这篇旧回答和 2026 实际的 3–5 个关键差距、影响和检查清单。香港开户 / 日本签证为离线精修场景，其他页面为实验模式。",
   "host_permissions": [
     "https://espresso-monday-resize.ngrok-free.dev/*",
     "https://advertisements-kde-inspections-articles.trycloudflare.com/*"
@@ -13,7 +13,7 @@
         "https://www.zhihu.com/question/*",
         "https://zhuanlan.zhihu.com/p/*"
       ],
-      "js": ["content.js"],
+      "js": ["scenarios.js", "content.js"],
       "css": ["content.css"],
       "run_at": "document_idle"
     }

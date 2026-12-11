@@ -3,7 +3,8 @@
 ## 1. 现在可用的链接
 
 - **主入口｜扩展安装页（GitHub Pages，稳定）**：https://vazabokihi43114-sudo.github.io/guide-freshness/extension/
-- **扩展 zip（稳定）**：https://vazabokihi43114-sudo.github.io/guide-freshness/extension/guidefresh-extension.zip
+- **扩展 zip（稳定）**：https://vazabokihi43114-sudo.github.io/guide-freshness/extension/guidefresh-extension.zip?v=0.4.0
+- **离线演示页（本地，断网可用）**：`docs/demo/offline-hk-answer-3526080477.html`
 - **已提交项目页**：https://www.zhihu.com/hackathon/project/30307?activity_code=zhihu_hackathon_2026_p3
   - 项目页「产品链接」按钮已指向扩展安装页
 - **网页完整报告（ngrok）**：https://espresso-monday-resize.ngrok-free.dev/
@@ -133,7 +134,7 @@ https://espresso-monday-resize.ngrok-free.dev/guidefresh-extension.zip
 4. 点「加载已解压的扩展程序」，选择解压后的文件夹。
 5. 打开香港旧高赞回答页或日本签证旧攻略页，右下角会出现「体检这篇攻略」。
 
-扩展会在所有知乎答案/文章页显示按钮；点击后先跑「实验模式」，页面会明确标注证据有限。两个人工核验场景可在网页版直接切换查看。换 Demo 域名后，改 `extension/content.js` 第一行 `APP_BASE`/`API_BASE`，在扩展管理页点「重新加载」。
+扩展会在所有知乎答案/文章页显示按钮；香港开户 / 日本签证两个精修场景直接读内置证据包，**离线秒开**；其他页面走实验模式，需要联网。换 Demo 域名后，改 `extension/content.js` 第一行 `APP_BASE`/`API_BASE`，在扩展管理页点「重新加载」。
 
 > 当前临时部署：网页和 API 都走 ngrok 同一个域名。如果扩展报错/ngrok 掉线，直接用网页版的「粘贴知乎正文，跑实验模式」。正式部署时应换成稳定域名。
 
@@ -189,20 +190,26 @@ ngrok 通常会保持同一个域名 `https://espresso-monday-resize.ngrok-free.
 
 ## 6. 决赛准备（12/19）
 
-- 形式：5 分钟 Demo + 3 分钟评委问答；深圳现场，支持线上（以入围通知为准）
+- **12/19 日程**：9:00 到深圳现场彩排；13:30 正式路演；路演后有老师反馈
+- **12/16 12:00 前**：把 PPT + 逐字稿 + 本地可访问源码发给负责人田子怡
+- 形式：5 分钟 Demo + 3 分钟评委问答
 - 5 分钟讲稿：`docs/FINALS_PITCH.md`
+- 逐字稿（提交版）：`docs/finals/决赛逐字稿.md` / `docs/finals/攻略保鲜期-决赛逐字稿.docx` / `.pdf`
 - 3 分钟问答库：`docs/FINALS_QA.md`
-- 决赛评分：AI 场景价值 35%、创新度 25%、完成度 25%、设计 8%、计划书/演示 7%
+- 决赛评分：AI 场景价值 40%、创新度 25%、完成度 25%、产品体验与设计感 10%（以群通知为准）
+- PPT：`docs/finals/攻略保鲜期-决赛路演.pptx`（PDF 同目录）
+- 离线演示页：`docs/demo/offline-hk-answer-3526080477.html`（双击即开，断网可用）
+- 提交包：`docs/finals/决赛提交包/`（含 PPT、逐字稿、离线 HTML、扩展 zip）
 
 决赛前检查：
 
-- [ ] 演示浏览器装 **v0.3.2** 扩展，香港旧回答页面板能正常出结果
-- [ ] 提前点一次预热搜索缓存；5–15 秒内出 4–5 条差距
-- [ ] 默认前 2 条 + 「展开剩余」正常
-- [ ] 准备 2–3 分钟备用录屏；现场 API 失败直接切录屏
+- [ ] 演示浏览器装 **v0.4.0** 扩展，香港旧回答页点击后**立即**出「精修场景 · 人工核验」
+- [ ] 离线演示页断网双击可开，点击按钮立即出结果
+- [ ] 默认前 2 条 + 「展开剩余 1 条」正常
+- [ ] 准备 2–3 分钟备用录屏；现场卡住直接切离线页或录屏
 - [ ] 线上：提前测试腾讯会议屏幕共享/麦克风；线下：带充电器/转接头
 - [ ] 演示前不要重启电脑；保持开机+登录
-- [ ] 以入围通知为准，确认签到时间、真实姓名/团队信息、线上会议链接
+- [ ] 12/16 12:00 前发提交包给田子怡；12/19 9:00 到场彩排
 
 ## 7. 重要提醒
 

@@ -169,6 +169,15 @@
   line-height: 1.55;
 }
 
+#guidefresh-panel .gf-alert.gf-alert-curated {
+  border-bottom-color: var(--gf-green-line);
+  background: var(--gf-green-soft);
+}
+
+#guidefresh-panel .gf-alert.gf-alert-curated .gf-alert-badge {
+  background: var(--gf-green);
+}
+
 #guidefresh-panel .gf-scroll {
   flex: 1;
   overflow-y: auto;

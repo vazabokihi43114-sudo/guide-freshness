@@ -3,6 +3,8 @@
 const APP_BASE = 'https://espresso-monday-resize.ngrok-free.dev'
 const API_BASE = 'https://espresso-monday-resize.ngrok-free.dev'
 const PANEL_ID = 'guidefresh-panel'
+const CURATED = window.__GUIDEFRESH_SCENARIOS__ || null
+const FETCH_TIMEOUT_MS = 20000
 
 function getPageText() {
   const selectors = [
@@ -46,6 +48,7 @@ function ensurePanel() {
 
   panel = document.createElement('aside')
   panel.id = PANEL_ID
+  panel.dataset.mode = 'experimental'
   panel.innerHTML = `
     <div class="gf-top">
       <div class="gf-brand">
@@ -77,6 +80,31 @@ function ensurePanel() {
   return panel
 }
 
+function setPanelMode(panel, report) {
+  const alert = panel.querySelector('.gf-alert')
+  const badge = panel.querySelector('.gf-badge')
+  if (!alert) return
+
+  if (report && report.curated) {
+    panel.dataset.mode = 'curated'
+    if (badge) badge.textContent = '精修场景'
+    alert.classList.add('gf-alert-curated')
+    alert.innerHTML = `
+      <span class="gf-alert-badge">精修场景 · 人工核验</span>
+      <p>香港开户 / 日本签证的证据包由人工逐条核验，直接读取本地证据，不依赖网络。政策仍会变化，办理前请以银行 / 使领馆官方公告为准。</p>
+    `
+    return
+  }
+
+  panel.dataset.mode = 'experimental'
+  if (badge) badge.textContent = '扩展'
+  alert.classList.remove('gf-alert-curated')
+  alert.innerHTML = `
+    <span class="gf-alert-badge">实验模式 · 证据有限</span>
+    <p>只基于当前页面正文 + 知乎官方搜索摘要，由 AI 自动抽取和判断；未经人工逐条核验，可能漏判/误判。签证、银行、法律、医疗等高风险决策，请以官方最新公告为准。</p>
+  `
+}
+
 function setLoading(panel) {
   const body = panel.querySelector('.gf-body')
   body.replaceChildren()
@@ -93,7 +121,7 @@ function renderError(panel, message) {
     make('strong', '', '实验分析没有完成'),
     make('p', '', message || '请换一篇回答，或直接用网页版粘贴正文。'),
   )
-  const link = make('a', 'gf-full', '打开网页版')
+  const link = make('a', 'gf-full', '打开完整报告（需联网）')
   link.href = `${APP_BASE}/`
   link.target = '_blank'
   link.rel = 'noreferrer'
@@ -111,14 +139,16 @@ function renderAnalysis(panel, analysis) {
   const body = panel.querySelector('.gf-body')
   body.replaceChildren()
 
-  body.appendChild(make('p', 'gf-kicker', 'WHAT CHANGED / 2026'))
+  body.appendChild(
+    make('p', 'gf-kicker', analysis.curated ? 'CURATED / 精修场景 · 离线证据包' : 'WHAT CHANGED / 2026'),
+  )
   body.appendChild(make('h2', 'gf-title', analysis.title || '这篇知乎回答'))
 
   const meta = make('div', 'gf-meta')
   meta.append(
     make('span', '', analysis.model || 'zhida-fast-1p5'),
     make('span', '', `置信度 ${Math.round((analysis.confidence || 0) * 100)}%`),
-    make('span', '', `${(analysis.sources || []).length} 条实时样本`),
+    make('span', '', `${(analysis.sources || []).length} 条${analysis.curated ? '人工核验证据' : '实时样本'}`),
   )
   body.appendChild(meta)
   body.appendChild(make('p', 'gf-summary', analysis.summary || ''))
@@ -197,7 +227,9 @@ function renderAnalysis(panel, analysis) {
   }
 
   if (Array.isArray(analysis.sources) && analysis.sources.length) {
-    body.appendChild(make('h3', 'gf-section-title', '本次用到的实时样本'))
+    body.appendChild(
+      make('h3', 'gf-section-title', analysis.curated ? '人工核验证据（可回源）' : '本次用到的实时样本'),
+    )
     const sources = make('div', 'gf-sources')
     analysis.sources.forEach((source) => {
       if (!source.url) return
@@ -205,8 +237,11 @@ function renderAnalysis(panel, analysis) {
       link.href = source.url
       link.target = '_blank'
       link.rel = 'noreferrer'
+      const top = [source.id || '', source.date || '', source.votes != null ? `${source.votes} 赞` : '']
+        .filter(Boolean)
+        .join(' · ')
       link.append(
-        make('span', 'gf-source-top', `${source.id || ''} · ${source.date || ''} · ${source.votes || 0} 赞`),
+        make('span', 'gf-source-top', top),
         make('strong', '', source.title || ''),
         make('p', '', source.excerpt || ''),
       )
@@ -219,7 +254,9 @@ function renderAnalysis(panel, analysis) {
     make(
       'p',
       'gf-disclaimer',
-      '实验模式：AI 可能漏判/误判。我们保留来源和日期，是为了让你复核，而不是让你盲信。高风险决策请查官方公告。',
+      analysis.curated
+        ? '精修场景：证据包由人工逐条核验，但政策仍会变化。办理前请以银行 / 使领馆官方公告为准，本产品不构成签证或银行建议。'
+        : '实验模式：AI 可能漏判/误判。我们保留来源和日期，是为了让你复核，而不是让你盲信。高风险决策请查官方公告。',
     ),
   )
 
@@ -228,11 +265,21 @@ function renderAnalysis(panel, analysis) {
 }
 
 async function checkPage(button, label) {
-  const text = getPageText()
   const panel = ensurePanel()
   panel.classList.add('gf-open')
   const scroller = panel.querySelector('.gf-scroll')
   if (scroller) scroller.scrollTop = 0
+
+  // 精修场景：本地证据包，零网络请求，现场秒开。
+  const curated = CURATED ? CURATED.detect(location.href) : null
+  if (curated) {
+    setPanelMode(panel, curated)
+    renderAnalysis(panel, curated)
+    return
+  }
+
+  setPanelMode(panel, null)
+  const text = getPageText()
 
   if (text.length < 80) {
     renderError(panel, '页面正文太短，无法分析。请打开一篇具体的回答/文章再试。')
@@ -242,6 +289,9 @@ async function checkPage(button, label) {
   button.disabled = true
   label.textContent = '正在体检…'
   setLoading(panel)
+
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS)
 
   try {
     const response = await fetch(`${API_BASE}/api/zhihu/analyze-page`, {
@@ -255,6 +305,7 @@ async function checkPage(button, label) {
         url: location.href,
         text,
       }),
+      signal: controller.signal,
     })
     const payload = await response.json().catch(() => null)
     if (!response.ok || !payload?.ok || !payload?.data) {
@@ -262,8 +313,15 @@ async function checkPage(button, label) {
     }
     renderAnalysis(panel, payload.data)
   } catch (error) {
-    renderError(panel, error instanceof Error ? error.message : '分析失败，请稍后再试。')
+    const aborted = error instanceof Error && error.name === 'AbortError'
+    renderError(
+      panel,
+      aborted
+        ? '分析超时。香港开户 / 日本签证是精修场景，可离线秒开；其他页面需要联网。'
+        : '连不上分析服务。香港开户 / 日本签证是精修场景，可离线秒开；其他页面需要联网。',
+    )
   } finally {
+    clearTimeout(timer)
     button.disabled = false
     label.textContent = '体检这篇攻略'
   }
@@ -278,7 +336,10 @@ function mount() {
   const button = document.createElement('button')
   button.type = 'button'
   button.className = 'gf-button'
-  button.title = '实验模式：读取当前页面正文 + 知乎官方搜索摘要，证据有限'
+  const curated = CURATED ? CURATED.detect(location.href) : null
+  button.title = curated
+    ? '精修场景：人工核验证据包，离线秒开'
+    : '实验模式：读取当前页面正文 + 知乎官方搜索摘要，证据有限'
 
   const dot = document.createElement('span')
   dot.className = 'gf-dot'
