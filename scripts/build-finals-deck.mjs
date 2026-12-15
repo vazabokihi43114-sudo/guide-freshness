@@ -497,7 +497,7 @@ const body = (slide, text, { x, y, w, h, size = 11, color = C.soft, bold = false
     ],
     ['起点', '空白搜索框', '一个问题', '一个问题', '你正在看的这一篇'],
     ['单位', '一段新答案', '十几年回答', '立场与共识', 'claim 级差分'],
-    ['证据', '向量 / 摘要', '统计 + 标注', '回答原话', '评论区 + 官方 API'],
+    ['证据', '向量 / 摘要', '统计 + 标注', '回答原话', '评论区 + 知乎搜索 API'],
     ['输出', '一段话', '看变化', '看懂讨论', '行动清单 + 补丁'],
   ]
   const tableRows = rows.map((row, ri) =>
@@ -619,7 +619,7 @@ const body = (slide, text, { x, y, w, h, size = 11, color = C.soft, bold = false
 
   const boxes = [
     ['扩展', 'content script', 0.55],
-    ['证据', '本地包 / 官方 API', 2.9],
+    ['证据', '本地包 / 官方搜索', 2.9],
     ['结构化', '来源 + 日期 + 置信度', 5.25],
     ['面板', '右侧 560px', 7.6],
   ]
@@ -632,7 +632,7 @@ const body = (slide, text, { x, y, w, h, size = 11, color = C.soft, bold = false
     }
   })
 
-  s.addText('不爬虫、不绕过登录；Access Secret 只在服务端；官方额度 5000 次/天。', {
+  s.addText('不爬虫、不绕过登录；API Secret / Key 只在服务端；官方搜索额度 5000 次/天。', {
     x: 0.55,
     y: 4.68,
     w: 8.9,
@@ -681,7 +681,7 @@ const body = (slide, text, { x, y, w, h, size = 11, color = C.soft, bold = false
     ['02', '高风险主题强制查官方来源'],
     ['03', '知乎 OAuth：收藏夹 / 高赞回答体检'],
     ['04', '创作者一键补丁 + 订阅提醒'],
-    ['05', '和搜索 / 直答合作，做站内「保鲜度」标识'],
+    ['05', '和知乎搜索 / 开放平台合作，做站内「保鲜度」标识'],
   ]
   next.forEach(([n, text], i) => {
     s.addText(n, { x: 5.38, y: 1.52 + i * 0.52, w: 0.3, h: 0.22, fontFace: mono, fontSize: 9, bold: true, color: C.amber, margin: 0 })
