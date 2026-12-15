@@ -6,7 +6,7 @@
     <title>攻略保鲜期 · 知乎体检扩展</title>
     <meta
       name="description"
-      content="在知乎答案页一键体检这篇攻略：读取当前页面正文，用知乎官方搜索 + 直答做实验性新旧对照。"
+      content="在知乎答案页一键体检这篇攻略：读取当前页面正文，用知乎官方搜索 + DeepSeek 做实验性新旧对照。"
     />
     <style>
       :root {
@@ -122,7 +122,7 @@
           <p class="eyebrow">ZHIHU HACKATHON S3 / AI × 知识与探索</p>
           <h1>在知乎答案页，<br /><em>一键体检这篇攻略。</em></h1>
           <p class="lede">
-            你正在看的那篇高赞，可能已经过期了。「攻略保鲜期」读取当前页面正文，用知乎官方搜索取实时样本，再让直答抽出 3–5 条关键差距：会怎么坑你、现在怎么做、证据在哪。香港开户 / 日本签证两个精修场景已内置人工证据包，<strong>离线也能秒开</strong>。
+            你正在看的那篇高赞，可能已经过期了。「攻略保鲜期」读取当前页面正文，用知乎官方搜索取实时样本，再让 DeepSeek 官方 API 复核 3–5 条关键差距：会怎么坑你、现在怎么做、证据在哪。香港开户 / 日本签证两个精修场景已内置人工证据包，<strong>离线也能秒开</strong>。
           </p>
           <div class="actions">
             <a class="btn btn-primary" href="guidefresh-extension.zip?v=0.4.0b" download>下载扩展（Chrome / Edge）</a>
@@ -241,6 +241,10 @@
         <details>
           <summary>现场没有网络怎么办？</summary>
           <p>香港开户 / 日本签证是精修场景，证据包直接内置在扩展里，点击后不请求任何接口，断网也能秒开。其他页面需要联网走实验模式；决赛演示以这两个精修场景为主。安装页还提供了可离线打开的本地 HTML 演示页。</p>
+        </details>
+        <details>
+          <summary>为什么推理层用 DeepSeek，而不是知乎直答？</summary>
+          <p>知乎官方搜索 <code>zhihu_search</code> 仍是我们证据层：取按赞同/最新的实时样本和精选评论。知乎直答更适合直接总结/回答知乎内容；我们做的是严格 JSON 的 claim 级审稿，需要可控的模型版本、JSON 输出和敏感主题稳定性，所以 2026-12-15 起切到 DeepSeek 官方 API（默认 <code>deepseek-flash</code>）。初赛项目页里提到的直答是当时的方案。</p>
         </details>
         <details>
           <summary>AI 会不会太较真，抓“绝对好吃”这种语气？</summary>

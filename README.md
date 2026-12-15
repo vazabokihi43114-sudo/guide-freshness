@@ -35,10 +35,10 @@
 - 官方搜索 API 实时模式：同一关键词按“赞同 / 最新”对比
 - **差异视图**：先看“旧回答 vs 2026 实际”，标出 3 个关键差距、会怎么坑你、现在怎么做
 - **出发前检查清单**：把补丁变成可执行动作
-- **AI 复核**：调用知乎直答 API 逐条判断，输出理由、补丁、置信度与证据编号
+- **AI 复核**：调用 DeepSeek 官方 API 逐条判断，输出理由、补丁、置信度与证据编号
 - **AI × 人工对照**：AI 与人工结论不一致时标“AI 有异议”，交给人裁决
 - **MV3 扩展（主形态）**：知乎答案/文章页右下角「体检这篇攻略」，点击后在页面右侧直接弹出分析面板，不跳网页
-- **全场景实验模式**：任意知乎页面/粘贴正文，官方搜索 + 直答自动抽 claim；页面固定标「实验模式 · 证据有限」
+- **全场景实验模式**：任意知乎页面/粘贴正文，官方搜索 + DeepSeek 自动抽 claim；页面固定标「实验模式 · 证据有限」
 - 证据编号可点击回源
 - 搜索关键词切换场景
 - 一键复制补丁摘要
@@ -60,23 +60,27 @@ npm run build
 npm run preview
 ```
 
-## 接入知乎官方 API
+## 接入知乎官方搜索 + DeepSeek 官方 API
 
 1. 打开 `https://developer.zhihu.com/profile`，登录后创建 **Access Secret**。
 2. 复制 `.env.example` 为 `.env`，填入：
    ```bash
    ZHIHU_ACCESS_SECRET=你的_access_secret
+   DEEPSEEK_API_KEY=你的_deepseek_key
    ```
+   可选：`DEEPSEEK_MODEL`（默认 `deepseek-flash`）。
 3. 重新运行 `npm run dev`。页面中的“官方 API 实时样本”会自动出现；未配置时自动回退到人工证据包。
 
 已接入：
-- `GET /api/zhihu/search` → 官方站内搜索 `zhihu_search`
+- `GET /api/zhihu/search` → 官方站内搜索 `zhihu_search`（证据层）
 - `GET /api/zhihu/global-search` → 官方全网搜索
-- `GET /api/zhihu/health` → 是否已配置 Secret
-- `POST /api/zhihu/verify` → 官方直答 `zhida-fast-1p5`，对 claim 逐条复核
-- `POST /api/zhihu/analyze-page` → 全场景实验模式：页面正文 + 官方搜索 + 直答，自动抽 claim
+- `GET /api/zhihu/health` → 是否已配置 Zhihu Secret / DeepSeek key
+- `POST /api/zhihu/verify` → DeepSeek 官方 API（默认 `deepseek-flash`），对 claim 逐条复核
+- `POST /api/zhihu/analyze-page` → 全场景实验模式：页面正文 + 官方搜索 + DeepSeek，自动抽 claim
 - `GET /api/zhihu/analysis/:id` → 取回实验分析结果（30 分钟内存缓存）
-- `POST /api/zhihu/chat` → 官方直答通用对话（调试用）
+- `POST /api/zhihu/chat` → DeepSeek 通用对话（调试用）
+
+> 2026-12-15 起，推理层从知乎直答切换到 DeepSeek 官方 API（`server/llm.mjs`）：知乎直答更适合直接总结/回答知乎内容；claim 级审稿需要严格 JSON、可控模型版本和敏感主题稳定性。知乎官方搜索 `zhihu_search` 仍是证据层，未变。
 
 实现方式：Vite 开发中间件在本地代理官方 API；Netlify 部署时由 `netlify/functions/zhihu.mjs` 代理。Access Secret 只放在服务端环境变量里，不进入前端 bundle。
 
@@ -93,6 +97,7 @@ npx netlify deploy --prod --dir=dist
 
 ```text
 ZHIHU_ACCESS_SECRET=你的_access_secret
+DEEPSEEK_API_KEY=你的_deepseek_key
 ```
 
 `/api/zhihu/*` 会重写到 `/.netlify/functions/zhihu/:splat`。Secret 只存在于服务端环境变量，不会进入前端 bundle。
@@ -117,13 +122,15 @@ guide-freshness/
 │  ├─ data/scenarios.ts          # 两个场景的证据包与断言
 │  └─ index.css
 ├─ server/
-│  ├─ zhihu.mjs                  # 官方 API 调用与缓存
-│  ├─ verify.mjs                 # 直答 claim 复核 + JSON 校验
+│  ├─ zhihu.mjs                  # 知乎官方搜索 API + 缓存
+│  ├─ llm.mjs                    # DeepSeek 官方 API（JSON 模式）
+│  ├─ verify.mjs                 # DeepSeek claim 复核 + JSON 校验
 │  └─ vite-api-plugin.mjs        # 本地开发中间件
-├─ extension/                    # MV3 知乎体检扩展（全场景实验模式）
+├─ extension/                    # MV3 知乎体检扩展（主形态）
 │  ├─ manifest.json
 │  ├─ content.js
 │  ├─ content.css
+│  ├─ scenarios.js               # 香港/日本离线精修证据包
 │  └─ README.md
 ├─ netlify/functions/zhihu.mjs   # 生产环境函数代理
 ├─ docs/
@@ -146,13 +153,13 @@ MVP 默认使用**人工证据包**：每条证据都来自公开知乎页面，
 - 官方搜索结果只给摘要与精选评论，claim 仍需人工/模型复核；
 - 人工复核可以避免“AI 编造最新事实”。
 
-配置 `ZHIHU_ACCESS_SECRET` 后，页面会显示**官方搜索 API 的实时样本**（按赞同 / 按最新），点击“运行 AI 复核”还会调用**知乎直答 API** 做逐条判断。主报告仍以人工核验的证据包为基线；AI 结论是第二次判断，两者不一致时会标“AI 有异议”，不会让模型直接覆盖人工结论。
+配置 `ZHIHU_ACCESS_SECRET` + `DEEPSEEK_API_KEY` 后，页面会显示**官方搜索 API 的实时样本**（按赞同 / 按最新），点击“运行 AI 复核”会调用 **DeepSeek 官方 API** 做逐条判断。主报告仍以人工核验的证据包为基线；AI 结论是第二次判断，两者不一致时会标“AI 有异议”，不会让模型直接覆盖人工结论。
 
 ```text
 关键词/旧帖 URL
   → 站内搜索（旧高赞 + 最近回答）
   → 评论抽取（含日期/亲测/限制）
-  → 直答（逐条 claim 复核）
+  → DeepSeek（逐条 claim 复核）
   → claim 抽取 + 冲突判断
   → 红黄绿补丁卡
 ```
@@ -179,7 +186,7 @@ MVP 默认使用**人工证据包**：每条证据都来自公开知乎页面，
 已完成：
 
 - [x] 接入官方站内搜索 `zhihu_search`（按赞同 / 按最新）
-- [x] 接入官方直答 `zhida-fast-1p5` 做 claim 复核
+- [x] 接入 DeepSeek 官方 API（默认 `deepseek-flash`）做 claim 复核与实验模式分析
 - [x] AI 结论与人工证据包对照，标“AI 有异议”
 - [x] 香港 2025-11 线上重开、2026-01 管理费等数据修正
 - [x] 日本 10 年签、2026-07 费用上调、在职证明“存疑”修正

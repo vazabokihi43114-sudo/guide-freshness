@@ -1,4 +1,5 @@
-import { searchZhihu, zhidaChat } from './zhihu.mjs'
+import { searchZhihu } from './zhihu.mjs'
+import { deepseekChat } from './llm.mjs'
 
 const CACHE_TTL_MS = 30 * 60 * 1000
 const CACHE_MAX_ITEMS = 60
@@ -65,7 +66,7 @@ function extractJson(text) {
     }
   }
 
-  throw new Error('直答 API 没有返回可解析的 JSON')
+  throw new Error('模型没有返回可解析的 JSON')
 }
 
 function mapLiveItems(results) {
@@ -301,22 +302,27 @@ export async function analyzePage({ title, url, text }) {
     }
   }
 
-  const response = await zhidaChat({
-    model: 'zhida-fast-1p5',
-    messages: [
-      {
-        role: 'user',
-        content: buildPrompt({
-          title: safeTitle,
-          url: safeUrl,
-          text: safeText,
-          sources,
-        }),
-      },
-    ],
-  })
+  const messages = [
+    {
+      role: 'user',
+      content: buildPrompt({
+        title: safeTitle,
+        url: safeUrl,
+        text: safeText,
+        sources,
+      }),
+    },
+  ]
 
-  const parsed = extractJson(response.content)
+  let response = await deepseekChat({ messages, json: true, temperature: 0.2 })
+  let parsed
+  try {
+    parsed = extractJson(response.content)
+  } catch {
+    // 模型偶发空内容/非 JSON：降一点温度重试一次
+    response = await deepseekChat({ messages, json: true, temperature: 0.1 })
+    parsed = extractJson(response.content)
+  }
   const id = `an_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`
   const result = normalize(parsed, {
     id,

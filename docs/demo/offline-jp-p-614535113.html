@@ -1102,7 +1102,7 @@ const APP_BASE = 'https://espresso-monday-resize.ngrok-free.dev'
 const API_BASE = 'https://espresso-monday-resize.ngrok-free.dev'
 const PANEL_ID = 'guidefresh-panel'
 const CURATED = window.__GUIDEFRESH_SCENARIOS__ || null
-const FETCH_TIMEOUT_MS = 20000
+const FETCH_TIMEOUT_MS = 60000
 
 function getPageText() {
   const selectors = [
@@ -1244,7 +1244,7 @@ function renderAnalysis(panel, analysis) {
 
   const meta = make('div', 'gf-meta')
   meta.append(
-    make('span', '', analysis.model || 'zhida-fast-1p5'),
+    make('span', '', analysis.model || 'deepseek-flash'),
     make('span', '', `置信度 ${Math.round((analysis.confidence || 0) * 100)}%`),
     make('span', '', `${(analysis.sources || []).length} 条${analysis.curated ? '人工核验证据' : '实时样本'}`),
   )

@@ -289,7 +289,7 @@ function AiReviewPanel({
     <div className="ai-review">
       <div className="ai-review-head">
         <div>
-          <span className="ai-badge">知乎直答 · {review.model}</span>
+          <span className="ai-badge">DeepSeek · {review.model}</span>
           <span className="ai-meta">
             {review.liveCount} 条官方实时样本 · {review.cached ? '缓存结果' : '刚刚生成'}
           </span>
@@ -563,7 +563,7 @@ function App() {
 
       if (requestId !== aiRequestRef.current) return
 
-      setAiStage('知乎直答正在逐条核验断言…')
+      setAiStage('DeepSeek 正在逐条核验断言…')
       const result = await fetchAiReview({
         query: scenario.query,
         guideTitle: scenario.guideTitle,
@@ -708,7 +708,7 @@ function App() {
                 <div className="generic-state-card">
                   <span className="ai-spinner" aria-hidden="true" />
                   <div>
-                    <strong>正在用官方搜索 + 直答分析这篇页面…</strong>
+                    <strong>正在用官方搜索 + DeepSeek 分析这篇页面…</strong>
                     <p>会先取实时样本，再抽 3–5 条时效性断言；大约 5–15 秒。</p>
                   </div>
                 </div>
@@ -929,7 +929,7 @@ function App() {
                   onClick={runAnalysis}
                   disabled={aiLoading}
                 >
-                  {aiLoading ? '直答复核中…' : '运行 AI 复核'}
+                  {aiLoading ? 'DeepSeek 复核中…' : '运行 AI 复核'}
                 </button>
                 <button className="button button-ghost button-small" type="button" onClick={copyPatchCard}>
                   {copied ? '已复制补丁' : '复制补丁卡'}
@@ -1006,7 +1006,7 @@ function App() {
                 {aiLoading ? (
                   <div className="ai-loading">
                     <span className="ai-spinner" aria-hidden="true" />
-                    {aiStage || '知乎直答 API 正在读取证据…'}
+                    {aiStage || 'DeepSeek API 正在读取证据…'}
                   </div>
                 ) : null}
                 {aiError ? (
@@ -1023,7 +1023,7 @@ function App() {
                   />
                 ) : null}
                 <p className="analysis-note">
-                  人工证据包负责“可追溯”，知乎直答复核负责“运行时再判断”；两边结论不一致时标出分歧，交给人裁决。
+                  人工证据包负责“可追溯”，DeepSeek 复核负责“运行时再判断”；两边结论不一致时标出分歧，交给人裁决。
                 </p>
               </section>
             ) : null}
@@ -1202,7 +1202,7 @@ function App() {
         <div className="container disclaimer">
           <p>
             本页为黑客松演示，不是签证、银行或法律建议。所有结论请以官方最新公告为准；示例内容来自公开知乎页面，引用处已附链接。
-            AI 使用披露：代码与文案由 AI 辅助生成，证据包经人工核验；页面运行时调用知乎直答 API 复核断言，AI 结论仅作辅助，请以原文和官方最新公告为准。
+            AI 使用披露：代码与文案由 AI 辅助生成，证据包经人工核验；页面运行时调用 DeepSeek 官方 API 复核断言，AI 结论仅作辅助，请以原文和官方最新公告为准。
           </p>
         </div>
       </footer>

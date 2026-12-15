@@ -229,7 +229,7 @@ export function LiveEvidence({ query }: { query: string }) {
 
         <p className="live-footnote">
           数据来自知乎开放平台 <code>zhihu_search</code>；按赞同/最新排序。
-          正式版会继续接直答 API 做 claim 抽取与事实核验。
+          实验模式用 DeepSeek 官方 API 做 claim 抽取与事实核验。
         </p>
       </div>
     </section>

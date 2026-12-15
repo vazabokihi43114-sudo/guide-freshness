@@ -2,8 +2,8 @@ import {
   globalSearchZhihu,
   hasZhihuSecret,
   searchZhihu,
-  zhidaChat,
 } from '../../server/zhihu.mjs'
+import { deepseekChat, hasDeepseekKey } from '../../server/llm.mjs'
 import { verifyWithZhihu } from '../../server/verify.mjs'
 import { analyzePage, getAnalysis } from '../../server/analyze-page.mjs'
 
@@ -38,7 +38,7 @@ export async function handler(event) {
   }
 
   if (path.endsWith('/health')) {
-    return json(200, { ok: true, hasSecret: hasZhihuSecret() })
+    return json(200, { ok: true, hasSecret: hasZhihuSecret(), hasDeepseek: hasDeepseekKey() })
   }
 
   if (!hasZhihuSecret()) {
@@ -69,7 +69,7 @@ export async function handler(event) {
 
     if (path.endsWith('/chat') && event.httpMethod === 'POST') {
       const body = event.body ? JSON.parse(event.body) : {}
-      const data = await zhidaChat({
+      const data = await deepseekChat({
         messages: body.messages,
         model: body.model,
       })

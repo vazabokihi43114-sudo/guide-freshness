@@ -592,7 +592,7 @@ const body = (slide, text, { x, y, w, h, size = 11, color = C.soft, bold = false
 
   card(s, { x: 5.12, y: 1.15, w: 4.35, h: 2.05, fill: C.amberSoft, line: C.amberLine })
   s.addText('实验模式 · 联网', { x: 5.35, y: 1.3, w: 3.8, h: 0.3, fontFace: sans, fontSize: 14, bold: true, color: C.amber, margin: 0 })
-  s.addText('页面正文 + 官方搜索 + 直答  →  claim 抽取', {
+  s.addText('页面正文 + 官方搜索 + DeepSeek  →  claim 抽取', {
     x: 5.35,
     y: 1.72,
     w: 3.9,
@@ -666,7 +666,7 @@ const body = (slide, text, { x, y, w, h, size = 11, color = C.soft, bold = false
   const done = [
     'MV3 扩展 v0.4.0：560px 面板 / 离线精修 / 实验模式',
     '香港开户 + 日本签证两个精修证据包',
-    '知乎官方搜索 + 直答 API',
+    '知乎官方搜索 + DeepSeek 官方 API',
     '网页完整报告 / 时间线 / AI 复核',
     'GitHub Pages 安装页 + zip + 产品 PDF',
   ]

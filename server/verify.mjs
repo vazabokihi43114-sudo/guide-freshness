@@ -1,4 +1,4 @@
-import { zhidaChat } from './zhihu.mjs'
+import { deepseekChat } from './llm.mjs'
 
 const CACHE_TTL_MS = 10 * 60 * 1000
 const CACHE_MAX_ITEMS = 40
@@ -84,7 +84,7 @@ function extractJson(text) {
     }
   }
 
-  throw new Error('直答 API 没有返回可解析的 JSON')
+  throw new Error('模型没有返回可解析的 JSON')
 }
 
 function buildPrompt(payload) {
@@ -225,12 +225,15 @@ export async function verifyWithZhihu(payload) {
   if (cached) return { ...cached, cached: true }
 
   const prompt = buildPrompt(safePayload)
-  const response = await zhidaChat({
-    model: 'zhida-fast-1p5',
-    messages: [{ role: 'user', content: prompt }],
-  })
-
-  const parsed = extractJson(response.content)
+  const messages = [{ role: 'user', content: prompt }]
+  let response = await deepseekChat({ messages, json: true, temperature: 0.2 })
+  let parsed
+  try {
+    parsed = extractJson(response.content)
+  } catch {
+    response = await deepseekChat({ messages, json: true, temperature: 0.1 })
+    parsed = extractJson(response.content)
+  }
   const result = normalizeResult(parsed, safePayload, response.model)
   writeCache(key, result)
   return { ...result, cached: false }

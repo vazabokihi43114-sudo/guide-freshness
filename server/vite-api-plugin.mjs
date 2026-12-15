@@ -2,8 +2,8 @@ import {
   globalSearchZhihu,
   hasZhihuSecret,
   searchZhihu,
-  zhidaChat,
 } from './zhihu.mjs'
+import { deepseekChat, hasDeepseekKey } from './llm.mjs'
 import { verifyWithZhihu } from './verify.mjs'
 import { analyzePage, getAnalysis } from './analyze-page.mjs'
 
@@ -48,7 +48,7 @@ function createZhihuMiddleware() {
 
     try {
       if (url.pathname === '/api/zhihu/health') {
-        sendJson(res, 200, { ok: true, hasSecret: hasZhihuSecret() })
+        sendJson(res, 200, { ok: true, hasSecret: hasZhihuSecret(), hasDeepseek: hasDeepseekKey() })
         return
       }
 
@@ -80,7 +80,7 @@ function createZhihuMiddleware() {
 
       if (url.pathname === '/api/zhihu/chat' && req.method === 'POST') {
         const body = await readBody(req)
-        const data = await zhidaChat({
+        const data = await deepseekChat({
           messages: body.messages,
           model: body.model,
         })

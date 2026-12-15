@@ -1,5 +1,7 @@
 # 交付与后续操作
 
+> **2026-12-15 更新**：推理层已从知乎直答切换到 **DeepSeek 官方 API**（默认 `deepseek-flash`，`response_format=json_object`）；知乎直答不再调用。知乎官方搜索 `zhihu_search` 仍是证据层。`.env` 需要 `ZHIHU_ACCESS_SECRET` + `DEEPSEEK_API_KEY`（已在本地配置，不提交）。
+
 ## 1. 现在可用的链接
 
 - **主入口｜扩展安装页（GitHub Pages，稳定）**：https://vazabokihi43114-sudo.github.io/guide-freshness/extension/
@@ -24,14 +26,14 @@
 - [x] **提交状态**：作品已发布并锁定；扩展安装页 / zip / 离线演示页仍可更新
 - [x] 两个场景：香港银行开户、日本签证
 - [x] 官方搜索 API：`zhihu_search`，按赞同/最新实时样本 + 精选评论
-- [x] 官方直答 API：`zhida-fast-1p5`，逐条 claim 复核
+- [x] DeepSeek 官方 API（默认 `deepseek-flash`），逐条 claim 复核（知乎直答已停用）
 - [x] AI 复核与人工结论对照，标“AI 有异议”
 - [x] 证据编号可回源；冲突标“存疑”
 - [x] 2025-11 汇丰线上重开、2026-01 管理费等数据修正
 - [x] 日本 10 年签、2026-07 费用上调、在职证明“存疑”修正
 - [x] 10 页产品说明 PDF
 - [x] 全场景实验模式：任意知乎页面 / 粘贴正文，AI 自动抽 claim，固定标「证据有限」
-- [x] 知乎扩展 v0.2：读取当前页面正文，调官方搜索 + 直答
+- [x] 知乎扩展 v0.2+：读取当前页面正文，调官方搜索 + DeepSeek
 - [x] 技术架构、Demo 脚本、提交检查表、表单草稿
 - [x] `npm run build` / `npm run lint` 通过
 - [x] 无障碍扫描 0 violations

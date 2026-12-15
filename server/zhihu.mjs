@@ -111,23 +111,3 @@ export async function globalSearchZhihu({ query, count = 6 }) {
   writeCache(key, result)
   return result
 }
-
-export async function zhidaChat({ messages, model = 'zhida-fast-1p5' }) {
-  if (!ACCESS_SECRET) throw new Error('ZHIHU_ACCESS_SECRET_NOT_CONFIGURED')
-  if (!Array.isArray(messages) || messages.length === 0) {
-    throw new Error('messages 不能为空')
-  }
-  const allowedModels = new Set(['zhida-fast-1p5', 'zhida-thinking-1p5', 'zhida-agent'])
-  const safeModel = allowedModels.has(model) ? model : 'zhida-fast-1p5'
-  const data = await requestJson(`${BASE_URL}/v1/chat/completions`, {
-    method: 'POST',
-    headers: authHeaders(),
-    body: JSON.stringify({ model: safeModel, messages, stream: false }),
-  })
-  return {
-    model: data?.model ?? safeModel,
-    content: data?.choices?.[0]?.message?.content ?? '',
-    reasoning: data?.choices?.[0]?.message?.reasoning_content ?? '',
-    fetchedAt: new Date().toISOString(),
-  }
-}
