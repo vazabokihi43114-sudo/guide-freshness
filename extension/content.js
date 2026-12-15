@@ -4,7 +4,7 @@ const APP_BASE = 'https://espresso-monday-resize.ngrok-free.dev'
 const API_BASE = 'https://espresso-monday-resize.ngrok-free.dev'
 const PANEL_ID = 'guidefresh-panel'
 const CURATED = window.__GUIDEFRESH_SCENARIOS__ || null
-const FETCH_TIMEOUT_MS = 60000
+const FETCH_TIMEOUT_MS = 90000
 
 function getPageText() {
   const selectors = [

@@ -13,9 +13,15 @@ function clip(text, max) {
   return clean.length > max ? `${clean.slice(0, max)}…` : clean
 }
 
-function cleanQuery(title, text) {
-  const base = String(title || '')
+function cleanTitle(title) {
+  return String(title || '')
+    .replace(/^\s*[（(]\s*\d+\s*条消息\s*[)）]\s*/, '')
     .replace(/\s*-\s*知乎\s*$/, '')
+    .trim()
+}
+
+function cleanQuery(title, text) {
+  const base = cleanTitle(title)
     .replace(/[？?！!。，,、：:；;“”"'（）()【】]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim()
@@ -155,6 +161,7 @@ ${sourceLines.join('\n') || '（没有搜索到实时样本）'}
 - 政策、法律、签证、医疗类断言，如果没有官方来源（政府/使领馆/监管机构），不能写“仍成立”；只能写“部分逻辑可参考，但需官方核验”，并标 disputed。
 - 旧文出现“都是/一定/直接过/包过/百分百/永远”等绝对化表述时，claimType 标 absolute，默认 disputed，除非有官方来源明确支持；不要判 valid。低风险修辞（“绝对好吃/一定要试/绝了”）直接跳过，不要输出。
 - 对 absolute 类型必须把“承诺”和“建议”拆开：oldQuote 保留原句；usefulPart 写其中仍可参考的可执行建议（如“DS-160 自己填、信息一致”），没有就留空；newQuote 写最新证据支持什么、缺什么，明确指出“百分百/包过”属于绝对化承诺、没有足够证据支持；change 写“这是绝对化承诺，不是保证”这类判断；impact 写把承诺当保证的风险；action 写现在该怎么做。不要用一个反例否定整篇，也不要因为语气夸张就判整篇已失效。
+- 法律、劳动、医疗、签证、银行类内容只做文本时效性审稿，不提供专业建议，但仍要抽取可执行的条件、数字、时限、结果承诺并标 disputed。
 - 标题或文中的更新日期（如 20250730、2026 版）不是历史背景；如果作者把它当作当前攻略，仍要核验其中的当前断言。
 - 只抽取作者当作“现在仍然成立、建议读者照做”的断言。以下情况不要输出为 diff：
   · 作者已经明确限定为过去（如“2020年之前”“以前”“当时”“过去”“此前”）；
@@ -262,7 +269,7 @@ function normalize(parsed, input, sources) {
 }
 
 export async function analyzePage({ title, url, text }) {
-  const safeTitle = clip(title, 160)
+  const safeTitle = clip(cleanTitle(title), 160)
   const safeUrl = clip(url, 500)
   const safeText = clip(text, 6000)
   if (safeText.length < 80) {
@@ -327,6 +334,28 @@ export async function analyzePage({ title, url, text }) {
     // 模型偶发空内容/非 JSON：降一点温度重试一次
     response = await deepseekChat({ messages, json: true, temperature: 0.1 })
     parsed = extractJson(response.content)
+  }
+
+  // 可执行攻略偶尔会被模型误判成“历史/自我标注”，返回空 diffs；空结果重试一次。
+  if (!Array.isArray(parsed?.diffs) || parsed.diffs.length === 0) {
+    const retryMessages = [
+      ...messages,
+      {
+        role: 'user',
+        content:
+          '上一次输出没有任何 diff。这篇页面包含可执行的攻略步骤、条件、数字、时限或结果承诺。请重新检查，至少输出 3 条时效性断言（证据不足也标 disputed），不要返回空 diffs。特别检查标题和正文中的“绝对化承诺/包过/一定/只要…就…”。',
+      },
+    ]
+    try {
+      const retryResponse = await deepseekChat({ messages: retryMessages, json: true, temperature: 0.1 })
+      const retryParsed = extractJson(retryResponse.content)
+      if (Array.isArray(retryParsed?.diffs) && retryParsed.diffs.length > 0) {
+        response = retryResponse
+        parsed = retryParsed
+      }
+    } catch {
+      // Keep the original empty result if the retry fails.
+    }
   }
   const id = `an_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`
   const result = normalize(parsed, {
