@@ -5,7 +5,7 @@
 ## 1. 现在可用的链接
 
 - **主入口｜扩展安装页（GitHub Pages，稳定）**：https://vazabokihi43114-sudo.github.io/guide-freshness/extension/
-- **扩展 zip（稳定）**：https://vazabokihi43114-sudo.github.io/guide-freshness/extension/guidefresh-extension.zip?v=0.4.0b
+- **扩展 zip（稳定）**：https://vazabokihi43114-sudo.github.io/guide-freshness/extension/guidefresh-extension.zip?v=0.4.1
 - **离线演示页（本地，断网可用）**：`docs/demo/offline-hk-answer-3526080477.html`
 - **已提交项目页**：https://www.zhihu.com/hackathon/project/30307?activity_code=zhihu_hackathon_2026_p3
   - 项目页「产品链接」按钮已指向扩展安装页
@@ -207,7 +207,7 @@ ngrok 通常会保持同一个域名 `https://espresso-monday-resize.ngrok-free.
 
 决赛前检查：
 
-- [ ] 演示浏览器装 **v0.4.0** 扩展，香港旧回答页点击后**立即**出「精修场景 · 人工核验」
+- [ ] 演示浏览器装 **v0.4.1** 扩展，香港旧回答页点击后**立即**出「精修场景 · 人工核验」
 - [ ] 离线演示页断网双击可开，点击按钮立即出结果
 - [ ] 默认前 2 条 + 「展开剩余 1 条」正常
 - [ ] 准备 2–3 分钟备用录屏；现场卡住直接切离线页或录屏

@@ -55,6 +55,7 @@ function ensurePanel() {
         <span class="gf-mark" aria-hidden="true"></span>
         <span>攻略保鲜期</span>
         <span class="gf-badge">扩展</span>
+        <span class="gf-version">v0.4.1</span>
       </div>
       <button class="gf-close" type="button" aria-label="关闭">×</button>
     </div>

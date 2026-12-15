@@ -664,7 +664,7 @@ const body = (slide, text, { x, y, w, h, size = 11, color = C.soft, bold = false
 
   s.addText('已完成', { x: 0.55, y: 1.15, w: 1.2, h: 0.28, fontFace: sans, fontSize: 13, bold: true, color: C.green, margin: 0 })
   const done = [
-    'MV3 扩展 v0.4.0：560px 面板 / 离线精修 / 实验模式',
+    'MV3 扩展 v0.4.1：560px 面板 / 离线精修 / 实验模式',
     '香港开户 + 日本签证两个精修证据包',
     '知乎官方搜索 + DeepSeek 官方 API',
     '网页完整报告 / 时间线 / AI 复核',
