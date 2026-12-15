@@ -162,19 +162,36 @@ function renderAnalysis(panel, analysis) {
       make('span', 'gf-index', String(index + 1).padStart(2, '0')),
       make('span', `gf-sev gf-sev-label-${diff.severity || 'medium'}`, diff.severity === 'high' ? '高风险' : diff.severity === 'low' ? '低风险' : '中风险'),
       make('span', `gf-verdict gf-verdict-${diff.verdict || 'disputed'}`, verdictText(diff.verdict)),
-      make('h3', 'gf-change', diff.change || ''),
     )
+    if (diff.claimType === 'absolute') {
+      const claimBadge = make('span', 'gf-claim-type gf-claim-absolute', '绝对化承诺')
+      claimBadge.title = '原文的绝对化承诺/语气，不等于可验证的保证'
+      head.append(claimBadge)
+    }
+    head.append(make('h3', 'gf-change', diff.change || ''))
     card.appendChild(head)
 
     const compare = make('div', 'gf-compare')
     const oldSide = make('div', 'gf-side gf-old')
-    oldSide.append(make('span', 'gf-side-label', '旧回答 · 你正在看的'), make('p', '', diff.oldQuote || ''))
+    oldSide.append(
+      make('span', 'gf-side-label', diff.claimType === 'absolute' ? '旧回答 · 原话（绝对化）' : '旧回答 · 你正在看的'),
+      make('p', '', diff.oldQuote || ''),
+    )
     const arrow = make('div', 'gf-arrow', '→')
     arrow.setAttribute('aria-hidden', 'true')
     const newSide = make('div', 'gf-side gf-new')
-    newSide.append(make('span', 'gf-side-label', '2025–2026 · 最新证据'), make('p', '', diff.newQuote || ''))
+    newSide.append(
+      make('span', 'gf-side-label', diff.claimType === 'absolute' ? '2025–2026 · 证据核对' : '2025–2026 · 最新证据'),
+      make('p', '', diff.newQuote || ''),
+    )
     compare.append(oldSide, arrow, newSide)
     card.appendChild(compare)
+
+    if (diff.usefulPart) {
+      const useful = make('div', 'gf-useful')
+      useful.append(make('span', '', '可参考的部分'), make('p', '', diff.usefulPart))
+      card.appendChild(useful)
+    }
 
     const takeaway = make('div', 'gf-takeaway')
     const impact = make('div', 'gf-impact')
@@ -189,15 +206,25 @@ function renderAnalysis(panel, analysis) {
       evidence.appendChild(make('span', 'gf-evidence-label', '证据'))
       diff.evidence.forEach((id) => {
         const source = sourceById.get(id)
-        if (source && source.url) {
-          const link = make('a', '', `${id} · ${source.title || '来源'}`)
-          link.href = source.url
-          link.target = '_blank'
-          link.rel = 'noreferrer'
-          evidence.appendChild(link)
-        } else {
+        if (!source) {
           evidence.appendChild(make('span', '', id))
+          return
         }
+        const link = make('button', 'gf-evidence-link', `${id} · ${source.title || '来源'}`)
+        link.type = 'button'
+        link.title = `跳到下方证据 ${id}`
+        link.setAttribute('aria-label', `跳到下方证据 ${id}`)
+        link.addEventListener('click', () => {
+          const target = body.querySelector(`[data-source-id="${id}"]`)
+          if (!target) {
+            if (source.url) window.open(source.url, '_blank', 'noopener')
+            return
+          }
+          target.scrollIntoView({ behavior: 'smooth', block: 'center' })
+          target.classList.add('gf-source-flash')
+          window.setTimeout(() => target.classList.remove('gf-source-flash'), 1600)
+        })
+        evidence.appendChild(link)
       })
       card.appendChild(evidence)
     }
@@ -237,6 +264,9 @@ function renderAnalysis(panel, analysis) {
       link.href = source.url
       link.target = '_blank'
       link.rel = 'noreferrer'
+      link.id = `gf-source-${source.id}`
+      link.dataset.sourceId = source.id
+      link.title = '打开原帖'
       const top = [source.id || '', source.date || '', source.votes != null ? `${source.votes} 赞` : '']
         .filter(Boolean)
         .join(' · ')

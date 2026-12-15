@@ -3,7 +3,7 @@
 ## 1. 现在可用的链接
 
 - **主入口｜扩展安装页（GitHub Pages，稳定）**：https://vazabokihi43114-sudo.github.io/guide-freshness/extension/
-- **扩展 zip（稳定）**：https://vazabokihi43114-sudo.github.io/guide-freshness/extension/guidefresh-extension.zip?v=0.4.0
+- **扩展 zip（稳定）**：https://vazabokihi43114-sudo.github.io/guide-freshness/extension/guidefresh-extension.zip?v=0.4.0b
 - **离线演示页（本地，断网可用）**：`docs/demo/offline-hk-answer-3526080477.html`
 - **已提交项目页**：https://www.zhihu.com/hackathon/project/30307?activity_code=zhihu_hackathon_2026_p3
   - 项目页「产品链接」按钮已指向扩展安装页

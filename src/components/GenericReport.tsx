@@ -42,10 +42,13 @@ function toScenario(analysis: GenericAnalysis): Scenario {
       change: diff.change,
       impact: diff.impact,
       action: diff.action,
+      claimType: diff.claimType,
+      usefulPart: diff.usefulPart,
       evidence: diff.evidence
         .map((id) => sourceById.get(id))
         .filter((source): source is NonNullable<typeof source> => Boolean(source?.url))
         .map((source) => ({
+          id: source.id,
           label: source.title,
           date: source.date,
           url: source.url,
@@ -119,9 +122,12 @@ export function GenericReport({
               <a
                 className="generic-source"
                 key={source.id}
+                id={`evidence-source-${source.id}`}
+                data-source-id={source.id}
                 href={source.url}
                 target="_blank"
                 rel="noreferrer"
+                title="打开原帖"
               >
                 <span className="generic-source-top">
                   <span className="generic-source-id">{source.id}</span>

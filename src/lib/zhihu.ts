@@ -86,6 +86,8 @@ export interface GenericDiff {
   change: string
   impact: string
   action: string
+  claimType?: 'absolute' | 'scope' | 'fact' | 'experience'
+  usefulPart?: string
   severity: 'high' | 'medium' | 'low'
   verdict: 'expired' | 'disputed' | 'valid'
   evidence: string[]

@@ -3,6 +3,7 @@ export type SourceKind = 'old' | 'comment' | 'new' | 'official'
 export type DiffSeverity = 'high' | 'medium' | 'low'
 
 export interface DiffEvidence {
+  id?: string
   label: string
   date: string
   url: string
@@ -16,6 +17,8 @@ export interface DiffItem {
   change: string
   impact: string
   action: string
+  claimType?: 'absolute' | 'scope' | 'fact' | 'experience'
+  usefulPart?: string
   evidence: DiffEvidence[]
   verdict?: Verdict
 }

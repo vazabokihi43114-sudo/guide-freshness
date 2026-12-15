@@ -61,22 +61,41 @@ export function DiffView({
                   {verdictText[item.verdict]}
                 </span>
               ) : null}
+              {item.claimType === 'absolute' ? (
+                <span
+                  className="diff-claim-type diff-claim-absolute"
+                  title="原文的绝对化承诺/语气，不等于可验证的保证"
+                >
+                  绝对化承诺
+                </span>
+              ) : null}
               <h3>{item.change}</h3>
             </div>
 
             <div className="diff-compare">
               <div className="diff-side diff-side-old">
-                <span className="diff-label">旧回答 · 你正在看的</span>
+                <span className="diff-label">
+                  {item.claimType === 'absolute' ? '旧回答 · 原话（绝对化）' : '旧回答 · 你正在看的'}
+                </span>
                 <p>“{item.oldQuote}”</p>
               </div>
               <div className="diff-arrow" aria-hidden="true">
                 →
               </div>
               <div className="diff-side diff-side-new">
-                <span className="diff-label">2025–2026 · 最新证据（综合）</span>
+                <span className="diff-label">
+                  {item.claimType === 'absolute' ? '2025–2026 · 证据核对' : '2025–2026 · 最新证据（综合）'}
+                </span>
                 <p>{item.newQuote}</p>
               </div>
             </div>
+
+            {item.usefulPart ? (
+              <div className="diff-useful">
+                <span>可参考的部分</span>
+                <p>{item.usefulPart}</p>
+              </div>
+            ) : null}
 
             <div className="diff-takeaway">
               <div className="diff-impact">
@@ -97,6 +116,16 @@ export function DiffView({
                   href={evidence.url}
                   target="_blank"
                   rel="noreferrer"
+                  title={evidence.id ? `跳到下方证据 ${evidence.id}` : undefined}
+                  onClick={(event) => {
+                    if (!evidence.id) return
+                    const target = document.getElementById(`evidence-source-${evidence.id}`)
+                    if (!target) return
+                    event.preventDefault()
+                    target.scrollIntoView({ behavior: 'smooth', block: 'center' })
+                    target.classList.add('is-flash')
+                    window.setTimeout(() => target.classList.remove('is-flash'), 1600)
+                  }}
                 >
                   {evidence.label} · {evidence.date}
                   <ExternalIcon />

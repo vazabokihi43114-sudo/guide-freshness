@@ -1099,11 +1099,18 @@ button {
   border-radius: 10px;
   padding: 10px 11px;
   background: var(--card-soft);
+  transition: border-color 180ms ease, background 180ms ease, box-shadow 180ms ease;
 }
 
 .generic-source:hover {
   border-color: var(--green-line);
   background: var(--card);
+}
+
+.generic-source.is-flash {
+  border-color: var(--green);
+  background: var(--green-soft);
+  box-shadow: 0 0 0 3px rgba(23, 107, 85, 0.14);
 }
 
 .generic-source-top {
@@ -1268,6 +1275,19 @@ button {
   color: var(--green);
 }
 
+.diff-claim-type {
+  border-radius: 999px;
+  padding: 3px 7px;
+  font-size: 8px;
+  font-weight: 700;
+}
+
+.diff-claim-absolute {
+  border: 1px solid var(--amber-line);
+  background: var(--amber-soft);
+  color: var(--amber);
+}
+
 .diff-row-head h3 {
   margin: 0;
   font-family: var(--serif);
@@ -1328,6 +1348,30 @@ button {
   grid-template-columns: 1fr 1fr;
   gap: 8px;
   margin-top: 9px;
+}
+
+.diff-useful {
+  margin-top: 9px;
+  border: 1px solid var(--green-line);
+  border-radius: 10px;
+  padding: 8px 10px;
+  background: var(--green-soft);
+}
+
+.diff-useful span {
+  display: block;
+  margin-bottom: 3px;
+  color: var(--green);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.diff-useful p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 11px;
+  line-height: 1.7;
 }
 
 .diff-impact,
