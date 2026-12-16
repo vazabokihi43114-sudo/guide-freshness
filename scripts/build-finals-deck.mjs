@@ -305,7 +305,7 @@ const body = (slide, text, { x, y, w, h, size = 11, color = C.soft, bold = false
   // QR code
   s.addShape(pptx.ShapeType.roundRect, { x: 7.15, y: 1.05, w: 2.15, h: 2.15, rectRadius: 0.12, fill: { color: C.card }, line: { color: C.card, width: 0 } })
   s.addImage({ path: asset('05-qr.png'), x: 7.23, y: 1.13, w: 1.99, h: 1.99 })
-  body(s, '扫码打开在线材料页\n扩展安装 / 离线演示 / PPT', {
+  body(s, '扫码打开飞书材料夹\n决赛提交包：扩展 / 演示 / PPT', {
     x: 6.9, y: 3.3, w: 2.65, h: 0.55, size: 9.5, color: 'C9C2B3', align: 'center', lineSpacingMultiple: 1.25,
   })
   s.addText('谢谢', {

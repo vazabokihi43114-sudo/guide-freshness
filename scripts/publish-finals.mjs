@@ -132,12 +132,13 @@ const html = `<!doctype html>
   <h1>决赛材料在线版</h1>
   <p class="lede">本地优先，在线备份。现场主用本地离线文件；如果现场网络正常，可以直接用这里的 PDF 预览 / 离线演示页。扩展 v${version}；推理层 DeepSeek 官方 API，证据层知乎官方搜索 <code>zhihu_search</code>。</p>
   <p class="notice">最后更新：${updated}。PPTX 和 DOCX 是可编辑文件；PDF 是在线预览/放映版。离线演示页是单文件 HTML，打开后不依赖网络。</p>
+  <p class="notice">大陆访问：如果 GitHub Pages 打开慢，请直接打开 <a href="https://acnpza9pe1dr.feishu.cn/drive/folder/GZlLfcMlClVByUdsKP5cplCBnlb?from=from_copylink" target="_blank" rel="noreferrer">飞书材料夹</a>（决赛提交包）。</p>
 
   <h2>路演材料</h2>
   <div class="grid">
     <article class="card">
       <h3>决赛路演 PPT</h3>
-      <p>8 页，16:9。在线看用 PDF；需要修改用 PPTX。</p>
+      <p>5 页，16:9。在线看用 PDF；需要修改用 PPTX。</p>
       <div class="actions">
         <a class="btn primary" href="gf-finals-deck.pdf" target="_blank" rel="noreferrer">在线预览 PDF</a>
         <a class="btn" href="gf-finals-deck.pptx" download>下载 PPTX</a>
