@@ -268,9 +268,21 @@ const body = (slide, text, { x, y, w, h, size = 11, color = C.soft, bold = false
     sy += 0.94
   })
 
-  // right: real experimental screenshot (cropped)
-  card(s, { x: 6.45, y: 1.08, w: 3.42, h: 3.62, fill: C.card, line: C.line, radius: 0.08 })
-  s.addImage({ path: asset('04-usvisa-experimental-crop.png'), x: 6.58, y: 1.18, w: 3.22, h: 3.45 })
+  // right: three engineering guardrails (directly related to the pipeline)
+  label(s, '三道工程护栏', { x: 5.35, y: 0.98, w: 3.0, color: C.green, size: 9 })
+  const guards = [
+    ['01', '证据编号白名单', '模型只能引用本次搜索样本；编造的编号直接丢弃。'],
+    ['02', '缺证据 = 存疑', '证据冲突、来源单一或只覆盖部分人群，不判“仍有效”。'],
+    ['03', '绝对化承诺 = 存疑', '“百分百 / 包过 / 一定过”默认存疑，并拆出可参考建议。'],
+  ]
+  let gy = 1.28
+  guards.forEach(([n, title, desc]) => {
+    card(s, { x: 5.35, y: gy, w: 4.1, h: 1.05, fill: C.card, line: C.line, radius: 0.08 })
+    label(s, n, { x: 5.52, y: gy + 0.13, w: 0.35, size: 9.5 })
+    body(s, title, { x: 5.9, y: gy + 0.1, w: 3.35, h: 0.28, size: 12, color: C.ink, bold: true })
+    body(s, desc, { x: 5.52, y: gy + 0.45, w: 3.7, h: 0.5, size: 9.5, color: C.muted, lineSpacingMultiple: 1.2 })
+    gy += 1.18
+  })
 
   body(s, '已实测 11 篇真实攻略  ·  未来可接入知乎搜索，做成站内「保鲜度」标识', {
     x: 0.55, y: 4.96, w: 8.9, h: 0.3, size: 10.5, color: C.green, bold: true,
