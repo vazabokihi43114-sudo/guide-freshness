@@ -782,6 +782,9 @@ const body = (slide, text, { x, y, w, h, size = 11, color = C.soft, bold = false
   addFooter(s, 8, true)
 }
 
-const out = resolve(root, 'docs/finals/攻略保鲜期-决赛路演.pptx')
+// 注意：这是旧的 8 页生成脚本，不会包含手工修改后的 5 页版；
+// 输出到 generated 文件，避免覆盖 docs/finals/攻略保鲜期-决赛路演.pptx。
+const out = resolve(root, 'docs/finals/攻略保鲜期-决赛路演-generated.pptx')
+console.warn('注意：旧 8 页生成脚本，不会覆盖当前手改版 PPT；输出到', out)
 await pptx.writeFile({ fileName: out })
 console.log('wrote', out)
