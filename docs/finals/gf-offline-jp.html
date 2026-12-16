@@ -55,7 +55,12 @@ body {
   font-size: 13px;
 }
 .of-nav-right { margin-left: auto; color: #8590a6; font-size: 13px; }
+.of-demo-tag { color: #b8b8b8; font-size: 11px; white-space: nowrap; }
 .of-stage {
+  padding-right: 0;
+  transition: padding-right 240ms ease;
+}
+html.gf-panel-open .of-stage {
   padding-right: 560px;
 }
 .of-main {
@@ -117,6 +122,7 @@ body {
 .of-comment-head strong { font-size: 13px; }
 .of-comment-head span { color: #8590a6; font-size: 11px; }
 .of-comment p { margin: 0; color: #333; font-size: 14px; }
+.of-comment-note { margin: 14px 0 0; color: #999; font-size: 11px; }
 .of-footnote {
   margin-top: 18px;
   color: #999;
@@ -129,11 +135,10 @@ body {
   .of-nav-right { display: none; }
 }
 @media (max-width: 1024px) {
-  .of-stage { padding-right: 560px; }
   .of-main { padding: 0 20px; }
 }
-@media (max-width: 960px) {
-  .of-stage { padding-right: 0; }
+@media (max-width: 860px) {
+  html.gf-panel-open .of-stage { padding-right: 0; }
   .of-main { width: min(760px, calc(100vw - 24px)); margin: 22px auto 80px; padding: 0; }
   .of-card { padding: 20px 18px; }
 }
@@ -215,7 +220,7 @@ body {
   box-shadow: -18px 0 50px rgba(37, 31, 20, 0.18);
   font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
   color: var(--gf-ink);
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.65;
   transform: translateX(102%);
   transition: transform 240ms ease;
@@ -263,7 +268,7 @@ body {
   background: var(--gf-green-soft);
   color: var(--gf-green);
   font-family: "Cascadia Code", Consolas, monospace;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0;
 }
@@ -271,7 +276,7 @@ body {
 #guidefresh-panel .gf-version {
   color: var(--gf-muted-2);
   font-family: "Cascadia Code", Consolas, monospace;
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 400;
 }
 
@@ -305,14 +310,14 @@ body {
   padding: 2px 7px;
   background: var(--gf-amber);
   color: #fffdf8;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
 }
 
 #guidefresh-panel .gf-alert p {
   margin: 5px 0 0;
   color: var(--gf-muted);
-  font-size: 11px;
+  font-size: 12.5px;
   line-height: 1.55;
 }
 
@@ -339,7 +344,7 @@ body {
   margin: 0 0 5px;
   color: var(--gf-green);
   font-family: "Cascadia Code", Consolas, monospace;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.12em;
 }
@@ -347,7 +352,7 @@ body {
 #guidefresh-panel .gf-title {
   margin: 0;
   font-family: Georgia, "Songti SC", "SimSun", serif;
-  font-size: 25px;
+  font-size: 26px;
   line-height: 1.3;
   letter-spacing: -0.025em;
 }
@@ -359,13 +364,13 @@ body {
   margin-top: 7px;
   color: var(--gf-muted-2);
   font-family: "Cascadia Code", Consolas, monospace;
-  font-size: 10px;
+  font-size: 11px;
 }
 
 #guidefresh-panel .gf-summary {
   margin: 11px 0 15px;
   color: var(--gf-soft);
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.65;
 }
 
@@ -396,7 +401,7 @@ body {
   background: var(--gf-green-soft);
   color: var(--gf-green);
   cursor: pointer;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
 }
 
@@ -422,14 +427,14 @@ body {
 #guidefresh-panel .gf-index {
   color: var(--gf-muted-2);
   font-family: "Cascadia Code", Consolas, monospace;
-  font-size: 10px;
+  font-size: 11px;
 }
 
 #guidefresh-panel .gf-sev,
 #guidefresh-panel .gf-verdict {
   border-radius: 999px;
   padding: 2px 5px;
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 700;
 }
 
@@ -454,7 +459,7 @@ body {
 #guidefresh-panel .gf-claim-type {
   border-radius: 999px;
   padding: 2px 5px;
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 700;
 }
 
@@ -468,7 +473,7 @@ body {
   flex: 1 0 100%;
   margin: 5px 0 0;
   font-family: Georgia, "Songti SC", "SimSun", serif;
-  font-size: 18px;
+  font-size: 20px;
   line-height: 1.35;
   letter-spacing: -0.015em;
 }
@@ -502,13 +507,13 @@ body {
   margin-bottom: 3px;
   color: var(--gf-muted-2);
   font-family: "Cascadia Code", Consolas, monospace;
-  font-size: 9px;
+  font-size: 10px;
 }
 
 #guidefresh-panel .gf-side p {
   margin: 0;
   color: var(--gf-soft);
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.55;
 }
 
@@ -540,14 +545,14 @@ body {
   display: block;
   margin-bottom: 2px;
   color: var(--gf-green);
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 700;
 }
 
 #guidefresh-panel .gf-useful p {
   margin: 0;
   color: var(--gf-soft);
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.55;
 }
 
@@ -563,7 +568,7 @@ body {
 #guidefresh-panel .gf-action span {
   display: block;
   margin-bottom: 2px;
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 700;
 }
 
@@ -579,7 +584,7 @@ body {
 #guidefresh-panel .gf-action p {
   margin: 0;
   color: var(--gf-soft);
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.55;
 }
 
@@ -594,14 +599,14 @@ body {
 #guidefresh-panel .gf-evidence-label {
   color: var(--gf-muted-2);
   font-family: "Cascadia Code", Consolas, monospace;
-  font-size: 9px;
+  font-size: 10px;
 }
 
 #guidefresh-panel .gf-evidence a,
 #guidefresh-panel .gf-evidence span,
 #guidefresh-panel .gf-evidence button {
   color: var(--gf-blue);
-  font-size: 9px;
+  font-size: 10.5px;
   text-decoration: underline;
   text-underline-offset: 2px;
 }
@@ -619,7 +624,7 @@ body {
 #guidefresh-panel .gf-section-title {
   margin: 13px 0 6px;
   font-family: Georgia, "Songti SC", "SimSun", serif;
-  font-size: 17px;
+  font-size: 19px;
   letter-spacing: -0.02em;
 }
 
@@ -635,7 +640,7 @@ body {
   position: relative;
   padding-left: 15px;
   color: var(--gf-soft);
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.55;
 }
 
@@ -680,7 +685,7 @@ body {
   display: block;
   color: var(--gf-muted-2);
   font-family: "Cascadia Code", Consolas, monospace;
-  font-size: 9px;
+  font-size: 10px;
 }
 
 #guidefresh-panel .gf-source strong {
@@ -688,7 +693,7 @@ body {
   margin-top: 2px;
   color: var(--gf-ink);
   font-family: Georgia, "Songti SC", "SimSun", serif;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.35;
 }
 
@@ -697,7 +702,7 @@ body {
   overflow: hidden;
   margin: 3px 0 0;
   color: var(--gf-muted);
-  font-size: 10px;
+  font-size: 11.5px;
   line-height: 1.5;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -706,7 +711,7 @@ body {
 #guidefresh-panel .gf-disclaimer {
   margin: 10px 0 0;
   color: var(--gf-muted-2);
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.55;
 }
 
@@ -719,7 +724,7 @@ body {
   padding: 12px;
   background: var(--gf-card);
   color: var(--gf-muted);
-  font-size: 10px;
+  font-size: 11px;
 }
 
 #guidefresh-panel .gf-spinner {
@@ -743,18 +748,18 @@ body {
   padding: 11px;
   background: var(--gf-red-soft);
   color: var(--gf-red);
-  font-size: 10px;
+  font-size: 11px;
 }
 
 #guidefresh-panel .gf-error strong {
   display: block;
-  font-size: 12px;
+  font-size: 13px;
 }
 
 #guidefresh-panel .gf-error p {
   margin: 4px 0 7px;
   color: var(--gf-muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 #guidefresh-panel .gf-footer {
@@ -767,12 +772,12 @@ body {
   padding: 9px 16px;
   background: rgba(255, 253, 248, 0.92);
   color: var(--gf-muted-2);
-  font-size: 10px;
+  font-size: 11px;
 }
 
 #guidefresh-panel .gf-full {
   color: var(--gf-green);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 2px;
@@ -809,10 +814,10 @@ body {
 </style>
 </head>
 <body>
-<div class="of-banner"><b>离线演示版</b> · 页面为本地快照，不请求知乎 / ngrok / 任何服务器 · 右下角「体检这篇攻略」为扩展真实交互</div>
 <header class="of-nav">
   <div class="of-logo">知乎</div>
   <div class="of-search">搜索你感兴趣的问题</div>
+  <span class="of-demo-tag">演示快照</span>
   <div class="of-nav-right">首页 · 会员 · 消息 · 创作中心</div>
 </header>
 <div class="of-stage">
@@ -867,6 +872,7 @@ body {
     curated: true,
     title: '这篇 2024 高赞，已被 2025–2026 年的 3 次变化推翻',
     model: '离线验证包 · 2026-12',
+    evidenceSummary: '9 条多源证据 · 含 3 条官方/监管来源',
     confidence: 0.92,
     summary:
       '它说的“容易、四件套、walk in”只对当时的某些银行成立。今天照着做，最容易卡在汇丰 One 的线上/线下路径、1 万港币管理费，以及中银/工银的材料。',
@@ -940,11 +946,11 @@ body {
       },
       {
         id: 's9',
-        title: '2026 预约提示',
-        date: '2026',
+        title: '中银香港：预约开立香港账户（官方）',
+        date: '持续更新',
         votes: null,
-        excerpt: '中银香港预约渠道是公众号「中银香港微服务」，热门分行建议提前约。',
-        url: 'https://www.zhihu.com/search?q=%E9%A6%99%E6%B8%AF%E9%93%B6%E8%A1%8C%E5%BC%80%E6%88%B7',
+        excerpt: '中银香港官网支持预约开立香港账户；到访分行前可通过官网或「中银香港微服务」预约，热门分行建议提前约。',
+        url: 'https://transaction.bochk.com/whk/form/openAccount/input.action?lang=zh_CN',
       },
     ],
     diffs: [
@@ -996,6 +1002,7 @@ body {
     curated: true,
     title: '这篇 2023 清单，和 2026 年的日本签证差在哪',
     model: '离线验证包 · 2026-12',
+    evidenceSummary: '7 条多源证据 · 含 2 条官方来源',
     confidence: 0.88,
     summary:
       '它把“在职证明 + 10 万冻结”写成了统一答案；2026 年单次签对部分人群简化、10 年签已实施、费用也涨了。真正要确认的是：领区 + 签证类型 + 你的身份。',
@@ -1159,6 +1166,12 @@ function make(tag, className, text) {
   return node
 }
 
+function setPanelOpen(open) {
+  const panel = document.getElementById(PANEL_ID)
+  if (panel) panel.classList.toggle('gf-open', open)
+  document.documentElement.classList.toggle('gf-panel-open', open)
+}
+
 function ensurePanel() {
   let panel = document.getElementById(PANEL_ID)
   if (panel) return panel
@@ -1193,7 +1206,7 @@ function ensurePanel() {
 
   document.body.appendChild(panel)
   panel.querySelector('.gf-close').addEventListener('click', () => {
-    panel.classList.remove('gf-open')
+    setPanelOpen(false)
   })
   return panel
 }
@@ -1263,11 +1276,18 @@ function renderAnalysis(panel, analysis) {
   body.appendChild(make('h2', 'gf-title', analysis.title || '这篇知乎回答'))
 
   const meta = make('div', 'gf-meta')
-  meta.append(
-    make('span', '', analysis.model || 'deepseek-flash'),
-    make('span', '', `置信度 ${Math.round((analysis.confidence || 0) * 100)}%`),
-    make('span', '', `${(analysis.sources || []).length} 条${analysis.curated ? '已核验证据' : '实时样本'}`),
-  )
+  if (analysis.curated) {
+    meta.append(
+      make('span', '', analysis.model || '离线验证包'),
+      make('span', '', analysis.evidenceSummary || `${(analysis.sources || []).length} 条已核验证据`),
+    )
+  } else {
+    meta.append(
+      make('span', '', analysis.model || 'deepseek-flash'),
+      make('span', '', `置信度 ${Math.round((analysis.confidence || 0) * 100)}%`),
+      make('span', '', `${(analysis.sources || []).length} 条实时样本`),
+    )
+  }
   body.appendChild(meta)
   body.appendChild(make('p', 'gf-summary', analysis.summary || ''))
 
@@ -1414,7 +1434,7 @@ function renderAnalysis(panel, analysis) {
 
 async function checkPage(button, label) {
   const panel = ensurePanel()
-  panel.classList.add('gf-open')
+  setPanelOpen(true)
   const scroller = panel.querySelector('.gf-scroll')
   if (scroller) scroller.scrollTop = 0
 
@@ -1500,7 +1520,7 @@ function mount() {
   button.addEventListener('click', () => {
     const panel = document.getElementById(PANEL_ID)
     if (panel && panel.classList.contains('gf-open')) {
-      panel.classList.remove('gf-open')
+      setPanelOpen(false)
       return
     }
     void checkPage(button, label)

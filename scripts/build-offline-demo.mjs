@@ -60,7 +60,12 @@ body {
   font-size: 13px;
 }
 .of-nav-right { margin-left: auto; color: #8590a6; font-size: 13px; }
+.of-demo-tag { color: #b8b8b8; font-size: 11px; white-space: nowrap; }
 .of-stage {
+  padding-right: 0;
+  transition: padding-right 240ms ease;
+}
+html.gf-panel-open .of-stage {
   padding-right: 560px;
 }
 .of-main {
@@ -122,6 +127,7 @@ body {
 .of-comment-head strong { font-size: 13px; }
 .of-comment-head span { color: #8590a6; font-size: 11px; }
 .of-comment p { margin: 0; color: #333; font-size: 14px; }
+.of-comment-note { margin: 14px 0 0; color: #999; font-size: 11px; }
 .of-footnote {
   margin-top: 18px;
   color: #999;
@@ -134,11 +140,10 @@ body {
   .of-nav-right { display: none; }
 }
 @media (max-width: 1024px) {
-  .of-stage { padding-right: 560px; }
   .of-main { padding: 0 20px; }
 }
-@media (max-width: 960px) {
-  .of-stage { padding-right: 0; }
+@media (max-width: 860px) {
+  html.gf-panel-open .of-stage { padding-right: 0; }
   .of-main { width: min(760px, calc(100vw - 24px)); margin: 22px auto 80px; padding: 0; }
   .of-card { padding: 20px 18px; }
 }
@@ -174,6 +179,11 @@ const hkComments = `
   <div class="of-comment-head"><strong>匿名答主（作者）</strong><span>2025-01-14</span></div>
   <p>换个分行。汇丰去看看，虚拟银行线上申请。另外中银和汇丰也可以线上办，当然申请时人也要在香港才行。</p>
 </div>
+<div class="of-comment">
+  <div class="of-comment-head"><strong>匿名用户 C</strong><span>2025-10-03 · 同问题其他回答评论区</span></div>
+  <p>刚从香港返回深圳，汇丰 one 和答主说的一致，还是容易开的。像工银亚洲和有些银行开不了，卡得很严，需要工作证明或学习证明或其他香港的居住证明才能开。</p>
+</div>
+<p class="of-comment-note">仅展示与右侧证据相关的评论摘录；外部政策来源见右侧证据卡片。</p>
 `
 
 const jpBody = `
@@ -208,10 +218,10 @@ function page({ title, heading, author, meta, likes, commentsCount, body, commen
 <style>${css}</style>
 </head>
 <body>
-<div class="of-banner"><b>离线演示版</b> · 页面为本地快照，不请求知乎 / ngrok / 任何服务器 · 右下角「体检这篇攻略」为扩展真实交互</div>
 <header class="of-nav">
   <div class="of-logo">知乎</div>
   <div class="of-search">搜索你感兴趣的问题</div>
+  <span class="of-demo-tag">演示快照</span>
   <div class="of-nav-right">首页 · 会员 · 消息 · 创作中心</div>
 </header>
 <div class="of-stage">

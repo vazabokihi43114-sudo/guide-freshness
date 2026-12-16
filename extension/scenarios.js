@@ -10,6 +10,7 @@
     curated: true,
     title: '这篇 2024 高赞，已被 2025–2026 年的 3 次变化推翻',
     model: '离线验证包 · 2026-12',
+    evidenceSummary: '9 条多源证据 · 含 3 条官方/监管来源',
     confidence: 0.92,
     summary:
       '它说的“容易、四件套、walk in”只对当时的某些银行成立。今天照着做，最容易卡在汇丰 One 的线上/线下路径、1 万港币管理费，以及中银/工银的材料。',
@@ -83,11 +84,11 @@
       },
       {
         id: 's9',
-        title: '2026 预约提示',
-        date: '2026',
+        title: '中银香港：预约开立香港账户（官方）',
+        date: '持续更新',
         votes: null,
-        excerpt: '中银香港预约渠道是公众号「中银香港微服务」，热门分行建议提前约。',
-        url: 'https://www.zhihu.com/search?q=%E9%A6%99%E6%B8%AF%E9%93%B6%E8%A1%8C%E5%BC%80%E6%88%B7',
+        excerpt: '中银香港官网支持预约开立香港账户；到访分行前可通过官网或「中银香港微服务」预约，热门分行建议提前约。',
+        url: 'https://transaction.bochk.com/whk/form/openAccount/input.action?lang=zh_CN',
       },
     ],
     diffs: [
@@ -139,6 +140,7 @@
     curated: true,
     title: '这篇 2023 清单，和 2026 年的日本签证差在哪',
     model: '离线验证包 · 2026-12',
+    evidenceSummary: '7 条多源证据 · 含 2 条官方来源',
     confidence: 0.88,
     summary:
       '它把“在职证明 + 10 万冻结”写成了统一答案；2026 年单次签对部分人群简化、10 年签已实施、费用也涨了。真正要确认的是：领区 + 签证类型 + 你的身份。',

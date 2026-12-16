@@ -42,6 +42,12 @@ function make(tag, className, text) {
   return node
 }
 
+function setPanelOpen(open) {
+  const panel = document.getElementById(PANEL_ID)
+  if (panel) panel.classList.toggle('gf-open', open)
+  document.documentElement.classList.toggle('gf-panel-open', open)
+}
+
 function ensurePanel() {
   let panel = document.getElementById(PANEL_ID)
   if (panel) return panel
@@ -76,7 +82,7 @@ function ensurePanel() {
 
   document.body.appendChild(panel)
   panel.querySelector('.gf-close').addEventListener('click', () => {
-    panel.classList.remove('gf-open')
+    setPanelOpen(false)
   })
   return panel
 }
@@ -146,11 +152,18 @@ function renderAnalysis(panel, analysis) {
   body.appendChild(make('h2', 'gf-title', analysis.title || '这篇知乎回答'))
 
   const meta = make('div', 'gf-meta')
-  meta.append(
-    make('span', '', analysis.model || 'deepseek-flash'),
-    make('span', '', `置信度 ${Math.round((analysis.confidence || 0) * 100)}%`),
-    make('span', '', `${(analysis.sources || []).length} 条${analysis.curated ? '已核验证据' : '实时样本'}`),
-  )
+  if (analysis.curated) {
+    meta.append(
+      make('span', '', analysis.model || '离线验证包'),
+      make('span', '', analysis.evidenceSummary || `${(analysis.sources || []).length} 条已核验证据`),
+    )
+  } else {
+    meta.append(
+      make('span', '', analysis.model || 'deepseek-flash'),
+      make('span', '', `置信度 ${Math.round((analysis.confidence || 0) * 100)}%`),
+      make('span', '', `${(analysis.sources || []).length} 条实时样本`),
+    )
+  }
   body.appendChild(meta)
   body.appendChild(make('p', 'gf-summary', analysis.summary || ''))
 
@@ -297,7 +310,7 @@ function renderAnalysis(panel, analysis) {
 
 async function checkPage(button, label) {
   const panel = ensurePanel()
-  panel.classList.add('gf-open')
+  setPanelOpen(true)
   const scroller = panel.querySelector('.gf-scroll')
   if (scroller) scroller.scrollTop = 0
 
@@ -383,7 +396,7 @@ function mount() {
   button.addEventListener('click', () => {
     const panel = document.getElementById(PANEL_ID)
     if (panel && panel.classList.contains('gf-open')) {
-      panel.classList.remove('gf-open')
+      setPanelOpen(false)
       return
     }
     void checkPage(button, label)
