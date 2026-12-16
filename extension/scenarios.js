@@ -250,8 +250,8 @@
 
   function detect(url) {
     if (!url) return null
-    if (/3526080477/.test(url)) return hk
-    if (/614535113/.test(url)) return jp
+    if (/3526080477|offline-hk/.test(url)) return hk
+    if (/614535113|offline-jp/.test(url)) return jp
     return null
   }
 

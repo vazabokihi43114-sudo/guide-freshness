@@ -11,7 +11,7 @@ const contentJs = readFileSync(resolve(root, 'extension/content.js'), 'utf8')
 
 const pageCss = `
 * { box-sizing: border-box; }
-html, body { margin: 0; padding: 0; }
+html, body { margin: 0; padding: 0; overflow-x: hidden; }
 body {
   background: #f6f6f6;
   color: #121212;
@@ -51,6 +51,7 @@ body {
 }
 .of-search {
   flex: 0 1 420px;
+  min-width: 0;
   padding: 7px 14px;
   border: 1px solid #ebebeb;
   border-radius: 999px;
@@ -59,9 +60,13 @@ body {
   font-size: 13px;
 }
 .of-nav-right { margin-left: auto; color: #8590a6; font-size: 13px; }
+.of-stage {
+  padding-right: 560px;
+}
 .of-main {
-  width: min(680px, calc(100vw - 620px));
-  margin: 22px 0 80px 36px;
+  width: min(760px, 100%);
+  margin: 24px auto 80px;
+  padding: 0 28px;
 }
 .of-card {
   background: #fff;
@@ -125,11 +130,16 @@ body {
 }
 /* 离线演示不需要跳完整报告 */
 #guidefresh-panel .gf-full { display: none; }
-@media (max-width: 1100px) {
-  .of-main { width: calc(100vw - 48px); margin: 22px auto 80px; }
+@media (max-width: 1280px) {
+  .of-nav-right { display: none; }
 }
-@media (max-width: 980px) {
-  .of-main { width: calc(100vw - 24px); }
+@media (max-width: 1024px) {
+  .of-stage { padding-right: 560px; }
+  .of-main { padding: 0 20px; }
+}
+@media (max-width: 960px) {
+  .of-stage { padding-right: 0; }
+  .of-main { width: min(760px, calc(100vw - 24px)); margin: 22px auto 80px; padding: 0; }
   .of-card { padding: 20px 18px; }
 }
 `
@@ -204,6 +214,7 @@ function page({ title, heading, author, meta, likes, commentsCount, body, commen
   <div class="of-search">搜索你感兴趣的问题</div>
   <div class="of-nav-right">首页 · 会员 · 消息 · 创作中心</div>
 </header>
+<div class="of-stage">
 <main class="of-main">
   <section class="of-card of-question">
     <h1>${heading}</h1>
@@ -225,6 +236,7 @@ function page({ title, heading, author, meta, likes, commentsCount, body, commen
   </section>
   <p class="of-footnote">离线演示页 · 由 scripts/build-offline-demo.mjs 生成，内容来自项目证据包</p>
 </main>
+</div>
 <script>${scenariosJs}</script>
 <script>${contentJs}</script>
 </body>
