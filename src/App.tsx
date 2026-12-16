@@ -722,7 +722,7 @@ function App() {
                     <strong>实验分析没有完成</strong>
                     <p>{genericError}</p>
                     <button className="button button-ghost button-small" type="button" onClick={closeGeneric}>
-                      返回精修示例
+                      返回离线验证包
                     </button>
                   </div>
                 </div>
@@ -1012,7 +1012,7 @@ function App() {
                 {aiError ? (
                   <div className="ai-error">
                     <strong>AI 复核未完成：</strong> {aiError}
-                    <span>下方人工核验结论仍然可用。</span>
+                    <span>下方已核验结论仍然可用。</span>
                   </div>
                 ) : null}
                 {aiReview ? (
@@ -1202,7 +1202,7 @@ function App() {
         <div className="container disclaimer">
           <p>
             本页为黑客松演示，不是签证、银行或法律建议。所有结论请以官方最新公告为准；示例内容来自公开知乎页面，引用处已附链接。
-            AI 使用披露：代码与文案由 AI 辅助生成，证据包经人工核验；页面运行时调用 DeepSeek 官方 API 复核断言，AI 结论仅作辅助，请以原文和官方最新公告为准。
+            AI 使用披露：代码与文案由 AI 辅助生成，证据包已核验；页面运行时调用 DeepSeek 官方 API 复核断言，AI 结论仅作辅助，请以原文和官方最新公告为准。
           </p>
         </div>
       </footer>

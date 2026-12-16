@@ -130,7 +130,7 @@ const html = `<!doctype html>
 <main class="wrap">
   <p class="eyebrow">FINALS / 2026-12-19 SHENZHEN</p>
   <h1>决赛材料在线版</h1>
-  <p class="lede">本地优先，在线备份。现场主用本地离线文件；如果现场网络正常，可以直接用这里的 PDF 预览 / 离线演示页。扩展 v0.4.1；推理层 DeepSeek 官方 API，证据层知乎官方搜索 <code>zhihu_search</code>。</p>
+  <p class="lede">本地优先，在线备份。现场主用本地离线文件；如果现场网络正常，可以直接用这里的 PDF 预览 / 离线演示页。扩展 v${version}；推理层 DeepSeek 官方 API，证据层知乎官方搜索 <code>zhihu_search</code>。</p>
   <p class="notice">最后更新：${updated}。PPTX 和 DOCX 是可编辑文件；PDF 是在线预览/放映版。离线演示页是单文件 HTML，打开后不依赖网络。</p>
 
   <h2>路演材料</h2>

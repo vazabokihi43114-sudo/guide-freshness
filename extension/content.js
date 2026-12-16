@@ -55,7 +55,7 @@ function ensurePanel() {
         <span class="gf-mark" aria-hidden="true"></span>
         <span>攻略保鲜期</span>
         <span class="gf-badge">扩展</span>
-        <span class="gf-version">v0.4.1</span>
+        <span class="gf-version">v0.4.2</span>
       </div>
       <button class="gf-close" type="button" aria-label="关闭">×</button>
     </div>
@@ -88,11 +88,11 @@ function setPanelMode(panel, report) {
 
   if (report && report.curated) {
     panel.dataset.mode = 'curated'
-    if (badge) badge.textContent = '精修场景'
+    if (badge) badge.textContent = '离线验证包'
     alert.classList.add('gf-alert-curated')
     alert.innerHTML = `
-      <span class="gf-alert-badge">精修场景 · 人工核验</span>
-      <p>香港开户 / 日本签证的证据包由人工逐条核验，直接读取本地证据，不依赖网络。政策仍会变化，办理前请以银行 / 使领馆官方公告为准。</p>
+      <span class="gf-alert-badge">离线验证包 · 已核验</span>
+      <p>香港开户 / 日本签证是离线验证包，证据已核验并内置在扩展里，直接读取本地证据，不依赖网络。政策仍会变化，办理前请以银行 / 使领馆官方公告为准。</p>
     `
     return
   }
@@ -141,7 +141,7 @@ function renderAnalysis(panel, analysis) {
   body.replaceChildren()
 
   body.appendChild(
-    make('p', 'gf-kicker', analysis.curated ? 'CURATED / 精修场景 · 离线证据包' : 'WHAT CHANGED / 2026'),
+    make('p', 'gf-kicker', analysis.curated ? 'OFFLINE / 离线验证包 · 本地证据' : 'WHAT CHANGED / 2026'),
   )
   body.appendChild(make('h2', 'gf-title', analysis.title || '这篇知乎回答'))
 
@@ -149,7 +149,7 @@ function renderAnalysis(panel, analysis) {
   meta.append(
     make('span', '', analysis.model || 'deepseek-flash'),
     make('span', '', `置信度 ${Math.round((analysis.confidence || 0) * 100)}%`),
-    make('span', '', `${(analysis.sources || []).length} 条${analysis.curated ? '人工核验证据' : '实时样本'}`),
+    make('span', '', `${(analysis.sources || []).length} 条${analysis.curated ? '已核验证据' : '实时样本'}`),
   )
   body.appendChild(meta)
   body.appendChild(make('p', 'gf-summary', analysis.summary || ''))
@@ -256,7 +256,7 @@ function renderAnalysis(panel, analysis) {
 
   if (Array.isArray(analysis.sources) && analysis.sources.length) {
     body.appendChild(
-      make('h3', 'gf-section-title', analysis.curated ? '人工核验证据（可回源）' : '本次用到的实时样本'),
+      make('h3', 'gf-section-title', analysis.curated ? '已核验证据（可回源）' : '本次用到的实时样本'),
     )
     const sources = make('div', 'gf-sources')
     analysis.sources.forEach((source) => {
@@ -286,7 +286,7 @@ function renderAnalysis(panel, analysis) {
       'p',
       'gf-disclaimer',
       analysis.curated
-        ? '精修场景：证据包由人工逐条核验，但政策仍会变化。办理前请以银行 / 使领馆官方公告为准，本产品不构成签证或银行建议。'
+        ? '离线验证包：证据已核验，但政策仍会变化。办理前请以银行 / 使领馆官方公告为准，本产品不构成签证或银行建议。'
         : '实验模式：AI 可能漏判/误判。我们保留来源和日期，是为了让你复核，而不是让你盲信。高风险决策请查官方公告。',
     ),
   )
@@ -301,7 +301,7 @@ async function checkPage(button, label) {
   const scroller = panel.querySelector('.gf-scroll')
   if (scroller) scroller.scrollTop = 0
 
-  // 精修场景：本地证据包，零网络请求，现场秒开。
+  // 离线验证包：本地证据包，零网络请求，现场秒开。
   const curated = CURATED ? CURATED.detect(location.href) : null
   if (curated) {
     setPanelMode(panel, curated)
@@ -348,8 +348,8 @@ async function checkPage(button, label) {
     renderError(
       panel,
       aborted
-        ? '分析超时。香港开户 / 日本签证是精修场景，可离线秒开；其他页面需要联网。'
-        : '连不上分析服务。香港开户 / 日本签证是精修场景，可离线秒开；其他页面需要联网。',
+        ? '分析超时。香港开户 / 日本签证是离线验证包，可离线秒开；其他页面需要联网。'
+        : '连不上分析服务。香港开户 / 日本签证是离线验证包，可离线秒开；其他页面需要联网。',
     )
   } finally {
     clearTimeout(timer)
@@ -369,7 +369,7 @@ function mount() {
   button.className = 'gf-button'
   const curated = CURATED ? CURATED.detect(location.href) : null
   button.title = curated
-    ? '精修场景：人工核验证据包，离线秒开'
+    ? '离线验证包：证据已核验，离线秒开'
     : '实验模式：读取当前页面正文 + 知乎官方搜索摘要，证据有限'
 
   const dot = document.createElement('span')

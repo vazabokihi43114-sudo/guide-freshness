@@ -88,7 +88,7 @@ export function GenericReport({
             </p>
           </div>
           <button className="button button-ghost button-small" type="button" onClick={onBack}>
-            返回精修示例
+            返回离线验证包
           </button>
         </div>
 
