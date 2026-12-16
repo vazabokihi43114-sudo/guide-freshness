@@ -145,7 +145,7 @@ body {
 `
 
 const hkBody = `
-<p>都是很老的回答，不适用了。现在开户容易的多，香港银行敞开怀抱欢迎内地人去开户。</p>
+<p>现在开户容易的多，香港银行敞开怀抱欢迎内地人去开户。</p>
 <p>我 2024 年 6 月去香港办卡，提前做了不少功课。把当时的经验整理一下，给后面的人参考。</p>
 <p><strong>一、开户条件</strong></p>
 <p>身份证、港澳通行证、过关小票、手机开通漫游。就这四样，大部分银行都能办。</p>
@@ -159,19 +159,19 @@ const hkBody = `
 
 const hkComments = `
 <div class="of-comment">
-  <div class="of-comment-head"><strong>安玉</strong><span>2024-06-25 · 赞同 12</span></div>
+  <div class="of-comment-head"><strong>匿名用户 A</strong><span>2024-06-25 · 赞同 12</span></div>
   <p>2024.06.24 香港开卡亲测。我的预约时间没到，现场排队取号办的，排了 15 分钟左右……30 分钟就办完了。存了 1000hkd，当场下卡和密码纸。</p>
 </div>
 <div class="of-comment">
-  <div class="of-comment-head"><strong>幄诠（作者）</strong><span>2024-12-16 · 赞同 8</span></div>
+  <div class="of-comment-head"><strong>匿名答主（作者）</strong><span>2024-12-16 · 赞同 8</span></div>
   <p>没有收紧，抓紧办。开户时顺便开通银行的股票户，回来后开不了。</p>
 </div>
 <div class="of-comment">
-  <div class="of-comment-head"><strong>人类高质量男性</strong><span>2025-01-06</span></div>
+  <div class="of-comment-head"><strong>匿名用户 B</strong><span>2025-01-06</span></div>
   <p>上次去了，结果中行要流水证明（比如信用卡账单之类的）。</p>
 </div>
 <div class="of-comment">
-  <div class="of-comment-head"><strong>幄诠（作者）</strong><span>2025-01-14</span></div>
+  <div class="of-comment-head"><strong>匿名答主（作者）</strong><span>2025-01-14</span></div>
   <p>换个分行。汇丰去看看，虚拟银行线上申请。另外中银和汇丰也可以线上办，当然申请时人也要在香港才行。</p>
 </div>
 `
@@ -252,7 +252,7 @@ const pages = [
     file: resolve(outDir, 'offline-hk-answer-3526080477.html'),
     title: '香港银行开户攻略：目前什么银行开户比较方便？ - 知乎（离线演示）',
     heading: '香港银行开户攻略：目前什么银行开户比较方便？',
-    author: '幄诠',
+    author: '匿名答主',
     meta: '272 赞同 · 81 评论 · 2024-07-22',
     likes: 272,
     commentsCount: 81,

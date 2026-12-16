@@ -100,7 +100,7 @@ export const scenarios: Scenario[] = [
     query: '香港银行开户',
     badge: '2024 年高赞 · 仍在搜索前排',
     guideTitle: '香港银行开户收紧，目前什么银行开户比较方便？',
-    author: '幄诠',
+    author: '匿名答主',
     date: '2024-07-22',
     likes: 272,
     comments: 81,
@@ -109,7 +109,7 @@ export const scenarios: Scenario[] = [
     summary:
       '这篇 2024 年的高赞回答，核心结论在 2025–2026 年已经反复变化：开户不是一句“更容易”或“更难”，而是按银行、账户、渠道和月份拆开。',
     intro:
-      '“都是很老的回答，不适用了。现在开户容易的多，香港银行敞开怀抱欢迎内地人去开户。”',
+      '“现在开户容易的多，香港银行敞开怀抱欢迎内地人去开户。”',
     commentLede:
       '这些评论不是“情绪”，而是能改变结论的实操差异。但它们也会过期：作者在 2024-12 还说“没有收紧”，2025-06 汇丰就关了线下普通户，2025-11 线上又重开。我们把日期、原文和新证据放在同一条时间线上。',
     diffTitle: '这篇 2024 高赞，已经被 2025–2026 年的 3 次变化推翻',
@@ -262,17 +262,17 @@ export const scenarios: Scenario[] = [
           {
             kind: 'old',
             label: '旧高赞原文',
-            author: '幄诠',
+            author: '匿名答主',
             date: '2024-07-22',
             quote:
-              '都是很老的回答，不适用了。现在开户容易的多，香港银行敞开怀抱欢迎内地人去开户。',
+              '现在开户容易的多，香港银行敞开怀抱欢迎内地人去开户。',
             url: 'https://www.zhihu.com/question/296398067/answer/3526080477',
             meta: '272 赞同 · 81 评论',
           },
           {
             kind: 'comment',
             label: '作者在评论区的判断',
-            author: '幄诠',
+            author: '匿名答主',
             date: '2024-12-16',
             quote:
               '没有收紧，抓紧办。开户时顺便开通银行的股票户，回来后开不了。',
@@ -345,7 +345,7 @@ export const scenarios: Scenario[] = [
           {
             kind: 'old',
             label: '旧高赞原文',
-            author: '幄诠',
+            author: '匿名答主',
             date: '2024-07-22',
             quote:
               '开户条件：身份证、港澳通行证、过关小票、手机开通漫游。',
@@ -354,7 +354,7 @@ export const scenarios: Scenario[] = [
           {
             kind: 'comment',
             label: '同一评论区的新信号',
-            author: '人类高质量男性',
+            author: '匿名用户 B',
             date: '2025-01-06',
             quote:
               '上次去了，结果中行要流水证明（比如信用卡账单之类的）。',
@@ -398,7 +398,7 @@ export const scenarios: Scenario[] = [
           {
             kind: 'old',
             label: '旧高赞原文',
-            author: '幄诠',
+            author: '匿名答主',
             date: '2024-07-22',
             quote:
               '虚拟银行只需在 APP 上开通，限制条件是需在香港，每个 10 分钟搞定。',
@@ -431,7 +431,7 @@ export const scenarios: Scenario[] = [
           {
             kind: 'old',
             label: '旧高赞原文',
-            author: '幄诠',
+            author: '匿名答主',
             date: '2024-07-22',
             quote:
               '汇丰、中银香港可以 walk in 去开通，招商永隆、南洋商业、恒生需要预约。',
@@ -440,7 +440,7 @@ export const scenarios: Scenario[] = [
           {
             kind: 'comment',
             label: '2024 年 walk in 亲测',
-            author: '安玉',
+            author: '匿名用户 A',
             date: '2024-06-25',
             quote:
               '我的预约时间没到，现场排队取号办的，排了 15 分钟左右……30 分钟就办完了。',
@@ -450,7 +450,7 @@ export const scenarios: Scenario[] = [
           {
             kind: 'comment',
             label: '2025 年作者补充',
-            author: '幄诠',
+            author: '匿名答主',
             date: '2025-01-14',
             quote:
               '换个分行。汇丰去看看，虚拟银行线上申请。另外中银和汇丰也可以线上办，当然申请时人也要在香港才行。',
@@ -472,7 +472,7 @@ export const scenarios: Scenario[] = [
     ],
     commentHighlights: [
       {
-        author: '安玉',
+        author: '匿名用户 A',
         date: '2024-06-25',
         quote:
           '2024.06.24 香港开卡亲测。我的预约时间没到，现场排队取号办的，排了 15 分钟左右……30 分钟就办完了。存了 1000hkd，当场下卡和密码纸。',
@@ -480,7 +480,7 @@ export const scenarios: Scenario[] = [
         takeaway: '2024 年的亲测有效，但它只能证明 2024 年；2025 年后银行政策已变。',
       },
       {
-        author: '幄诠（作者）',
+        author: '匿名答主（作者）',
         date: '2024-12-16',
         quote: '没有收紧，抓紧办。开户时顺便开通银行的股票户，回来后开不了。',
         url: 'https://www.zhihu.com/question/296398067/answer/3526080477',
@@ -488,14 +488,14 @@ export const scenarios: Scenario[] = [
           '作者在 2024 年底仍判断“没有收紧”；2025 年 6 月汇丰关闭普通账户通道，说明评论区判断也会过期。',
       },
       {
-        author: '人类高质量男性',
+        author: '匿名用户 B',
         date: '2025-01-06',
         quote: '上次去了，结果中行要流水证明（比如信用卡账单之类的）。',
         url: 'https://www.zhihu.com/question/296398067/answer/3526080477',
         takeaway: '同一评论区里，已经出现“中行要流水”的新信号；正文没写。',
       },
       {
-        author: '幄诠（作者）',
+        author: '匿名答主（作者）',
         date: '2025-01-14',
         quote:
           '换个分行。汇丰去看看，虚拟银行线上申请。另外中银和汇丰也可以线上办，当然申请时人也要在香港才行。',
