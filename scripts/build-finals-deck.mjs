@@ -269,12 +269,8 @@ const body = (slide, text, { x, y, w, h, size = 11, color = C.soft, bold = false
   })
 
   // right: real experimental screenshot (cropped)
-  label(s, '实验模式 · 真实输出（美签）', { x: 6.55, y: 0.98, w: 3.3, color: C.green, size: 8.5 })
-  card(s, { x: 6.45, y: 1.2, w: 3.42, h: 3.62, fill: C.card, line: C.line, radius: 0.08 })
-  s.addImage({ path: asset('04-usvisa-experimental-crop.png'), x: 6.58, y: 1.3, w: 3.22, h: 3.45 })
-  // amber callout next to screenshot top-right, pointing at the absolute-claim card
-  s.addShape(pptx.ShapeType.roundRect, { x: 5.5, y: 1.22, w: 0.98, h: 0.32, rectRadius: 0.08, fill: { color: C.amberSoft }, line: { color: C.amberLine, width: 0.8 } })
-  s.addText('绝对化承诺', { x: 5.53, y: 1.28, w: 0.92, h: 0.2, fontFace: sans, fontSize: 8, bold: true, color: C.amber, align: 'center', margin: 0 })
+  card(s, { x: 6.45, y: 1.08, w: 3.42, h: 3.62, fill: C.card, line: C.line, radius: 0.08 })
+  s.addImage({ path: asset('04-usvisa-experimental-crop.png'), x: 6.58, y: 1.18, w: 3.22, h: 3.45 })
 
   body(s, '已实测 11 篇真实攻略  ·  未来可接入知乎搜索，做成站内「保鲜度」标识', {
     x: 0.55, y: 4.96, w: 8.9, h: 0.3, size: 10.5, color: C.green, bold: true,
