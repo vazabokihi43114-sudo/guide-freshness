@@ -75,32 +75,148 @@ function extractJson(text) {
   throw new Error('模型没有返回可解析的 JSON')
 }
 
-function mapLiveItems(results) {
+function currentYear() {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Hong_Kong',
+    year: 'numeric',
+  }).format(new Date())
+}
+
+function canonicalUrl(raw) {
+  const text = String(raw || '').trim()
+  if (!text) return ''
+  try {
+    const url = new URL(text)
+    for (const key of Array.from(url.searchParams.keys())) {
+      if (/^utm_/i.test(key)) url.searchParams.delete(key)
+    }
+    return url.toString()
+  } catch {
+    return text
+  }
+}
+
+function pageContentId(raw) {
+  const text = String(raw || '')
+  return (
+    text.match(/(?:answer|p)\/(\d{6,})/)?.[1] ||
+    text.match(/[?&](?:answer_id|content_id)=(\d{6,})/i)?.[1] ||
+    ''
+  )
+}
+
+function isSamePage(itemUrl, pageUrl) {
+  const a = canonicalUrl(itemUrl)
+  const b = canonicalUrl(pageUrl)
+  if (!a || !b) return false
+  if (a === b) return true
+  const id = pageContentId(pageUrl)
+  if (id && a.includes(id)) return true
+  return a.includes(b) || b.includes(a)
+}
+
+function buildQueries(title, text) {
+  const base = cleanQuery(title, text)
+  const year = currentYear()
+  const combined = `${title || ''} ${text || ''}`
+  const queries = []
+  const add = (value) => {
+    const query = String(value || '').replace(/\s+/g, ' ').trim().slice(0, 60)
+    if (query && !queries.includes(query)) queries.push(query)
+  }
+
+  // 高风险主题做查询扩展：只用页面标题容易召回旧帖/泛泛攻略，补上最新政策、费用和材料关键词。
+  if (/香港/.test(combined) && /(开户|港卡|汇丰|中银|银行)/.test(combined)) {
+    add(`香港银行开户 ${year} 最新政策 汇丰 One 中银 管理费 1万 材料`)
+    add(`汇丰 One 线下 停止 线上 开户 90天 激活 2026`)
+  } else if (/日本/.test(combined) && /签证/.test(combined)) {
+    add(`日本签证 ${year} 最新政策 在职证明 存款证明 流水 多次签 费用`)
+    add(`日本签证 10年多次 费用 715 1430 指定代办 领区 2026`)
+  }
+
+  add(base)
+  add(`${base} ${year} 最新`)
+  if (queries.length < 3) add(`${base} 最新 政策`)
+  return { base, queries: queries.slice(0, 4) }
+}
+
+function interleaveGroupItems(lists, limit = 8) {
   const seen = new Set()
   const items = []
-  for (const result of results) {
-    for (const item of result?.items || []) {
-      const key = item.ContentID || item.Url
+  const maxLength = Math.max(0, ...lists.map((list) => list.length))
+  for (let pos = 0; pos < maxLength && items.length < limit; pos += 1) {
+    for (const list of lists) {
+      const item = list[pos]
+      if (!item) continue
+      const key = String(item.ContentID || canonicalUrl(item.Url))
       if (!key || seen.has(key)) continue
       seen.add(key)
       items.push(item)
-      if (items.length >= 8) return items
+      if (items.length >= limit) break
     }
   }
   return items
 }
 
+function selectLiveItems(groupLists, pageUrl, limit = 8) {
+  const cleaned = groupLists.map((lists) =>
+    interleaveGroupItems(lists, 8).filter((item) => !isSamePage(item.Url, pageUrl)),
+  )
+  const used = new Set()
+  const picked = []
+  const take = (groupIndex, count) => {
+    const list = cleaned[groupIndex] || []
+    let added = 0
+    for (const item of list) {
+      const key = String(item.ContentID || canonicalUrl(item.Url))
+      if (!key || used.has(key)) continue
+      used.add(key)
+      picked.push(item)
+      added += 1
+      if (added >= count || picked.length >= limit) break
+    }
+  }
+
+  const weights =
+    cleaned.length >= 4
+      ? [3, 3, 1, 1]
+      : cleaned.length === 3
+        ? [3, 3, 2]
+        : cleaned.length === 2
+          ? [4, 4]
+          : [limit]
+  weights.forEach((weight, index) => {
+    if (picked.length < limit) take(index, weight)
+  })
+
+  let progressed = true
+  while (picked.length < limit && progressed) {
+    progressed = false
+    for (let index = 0; index < cleaned.length && picked.length < limit; index += 1) {
+      const before = picked.length
+      take(index, 1)
+      if (picked.length > before) progressed = true
+    }
+  }
+  return picked
+}
+
 function buildSources(items) {
-  return items.map((item, index) => ({
+  const sorted = [...items].sort((a, b) => {
+    const dateDiff = (Number(b.EditTime) || 0) - (Number(a.EditTime) || 0)
+    if (dateDiff !== 0) return dateDiff
+    return (Number(b.VoteUpCount) || 0) - (Number(a.VoteUpCount) || 0)
+  })
+  return sorted.map((item, index) => ({
     id: `L${index + 1}`,
     title: clip(item.Title, 120),
-    url: item.Url || '',
+    url: canonicalUrl(item.Url || ''),
     date: item.EditTime
       ? new Date(item.EditTime * 1000).toISOString().slice(0, 10)
       : '',
     votes: Number(item.VoteUpCount) || 0,
     comments: Number(item.CommentCount) || 0,
-    excerpt: clip(item.ContentText, 240),
+    excerpt: clip(item.ContentText, 420),
   }))
 }
 
@@ -146,9 +262,9 @@ ${sourceLines.join('\n') || '（没有搜索到实时样本）'}
    - scope：范围性规则（“所有银行都要…”“某地都…”）；只对部分人群/领区成立时 disputed。
    - fact：具体政策/价格/日期/材料/流程。
    - experience：个人亲测/经验；被作者泛化成普遍结论时 disputed。
-3. 对照实时样本，判断每条现在是否仍成立。证据冲突、来源单一、只覆盖部分人群/领区 → disputed；至少两条独立证据一致显示已变化 → expired；证据一致支持 → valid。absolute 默认 disputed，除非有官方来源明确支持该绝对承诺。
+3. 对照实时样本，判断每条现在是否仍成立。优先采信 2025–2026 的样本；如果样本有新旧冲突，以更新、更具体的样本为准，不能把 2024 年内容说成 2026 最新证据。证据冲突、来源单一、只覆盖部分人群/领区 → disputed；至少两条独立证据一致显示已变化 → expired；证据一致支持 → valid。absolute 默认 disputed，除非有官方来源明确支持该绝对承诺。
 4. 输出严格 JSON，不要 Markdown 代码块，不要额外解释：
-{"summary":"一句话总评，<=80字","diffs":[{"oldQuote":"旧页面原句或近原句","newQuote":"2025-2026 最新证据综合，<=100字","change":"变化点/为什么不可信，<=50字","impact":"会怎么坑你，<=60字","action":"现在怎么做，<=60字","claimType":"absolute|scope|fact|experience","usefulPart":"这句话里仍可参考的可执行建议，<=60字；没有就留空","severity":"high|medium|low","evidence":["L1","L2"],"verdict":"expired|disputed|valid"}],"checklist":["3-6条出发前检查项"],"confidence":0.0}
+{"summary":"一句话总评，<=80字","diffs":[{"oldQuote":"旧页面原句或近原句","newQuote":"2025-2026 最新证据综合，<=100字","change":"变化点，<=32字，用具体事实写","impact":"会怎么坑你，<=60字","action":"现在怎么做，<=60字","claimType":"absolute|scope|fact|experience","usefulPart":"这句话里仍可参考的可执行建议，<=60字；没有就留空","severity":"high|medium|low","evidence":["L1","L2"],"verdict":"expired|disputed|valid"}],"checklist":["3-6条出发前检查项"],"confidence":0.0}
 
 规则：
 - 只能使用旧页面正文 + 上方实时样本，不得编造政策、数字、日期、机构。
@@ -168,12 +284,40 @@ ${sourceLines.join('\n') || '（没有搜索到实时样本）'}
   · 作者已经自己说明“现在不一样了/后来变了”；
   · 纯历史背景、定义、科普。
   如果旧文用过去对比现在，只核验作者对“现在”的判断，不要把过去的事实当成过期断言。
+- 注意：文章写于 2024 年、或作者写“我 2024 年 6 月去办卡”只是写作/经历时间，不是作者声明这份攻略已经过期。只要作者把材料、流程、银行/机构名单、时长、费用或条件当成可照做的攻略推荐给读者，就必须抽取并核验，不能因此返回空 diffs。
+- change 必须用普通读者一眼能懂的具体中文：点名银行/账户/渠道/金额/日期/材料。不要写“按银行、账户、渠道、月份拆开”这种抽象并列，也不要用“范围性绝对化判断”这类术语。
 - 如果是美签/赴美生子类主题，必须提示用户核查 2020 年起美国对以生子为主要目的的 B 签证的额外限制；旧文“诚实签直接过”不能判 valid。
 - 对“查拒签原因/洗档”类说法：可以支持“没有官方渠道查具体原因/洗档”，但不要支持“所有中介都是骗子”这种绝对化表述；后者应 disputed。
 - summary 只能概括 diffs 中实际列出的条目；不要提被跳过的历史背景，也不要引入输入中没有的断言。
-- 只要页面包含可执行的攻略步骤、条件、价格、材料或时限，就必须输出 3–5 条 diff；即使最新证据不足，也标 disputed，不要返回空 diffs。空 diffs 仅用于纯历史、纯情绪或纯广告页面。
+- 只要页面包含可执行的攻略步骤、条件、价格、材料、时长、银行/机构名单或结果承诺，就必须输出 3–5 条 diff；即使最新证据不足，也标 disputed，不要返回空 diffs。空 diffs 仅用于纯历史、纯情绪或纯广告页面。
 - 输出必须是且只能是一个合法 JSON 对象：不要 Markdown 代码块，不要自我介绍，不要解释、道歉或拒绝语。即使文章涉及签证、移民等敏感话题，也只做“旧页面断言是否仍成立”的文本核对，不提供申请建议。
 - 再次确认 JSON 结构：{"summary":"...","diffs":[{"oldQuote":"...","newQuote":"...","change":"...","impact":"...","action":"...","claimType":"absolute|scope|fact|experience","usefulPart":"...","severity":"high|medium|low","evidence":["L1"],"verdict":"expired|disputed|valid"}],"checklist":["..."],"confidence":0.0}`
+}
+
+function buildRecoveryPrompt({ title, url, text, sources }) {
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Hong_Kong' }).format(new Date())
+  const sourceLines = sources.map(
+    (source) =>
+      `[${source.id}] ${source.date || '日期未知'} ${source.votes}赞：${source.title}｜${source.excerpt}`,
+  )
+  return `你是「攻略保鲜期」的时效性审稿引擎。今天是 ${today}。请对下面这篇旧攻略做时效性审稿，不是回答攻略里的问题，也不是提供签证/银行/法律/医疗建议。
+
+旧页面标题：${clip(title, 160)}
+旧页面 URL：${clip(url, 300)}
+旧页面正文：
+${clip(text, 3800)}
+
+知乎官方搜索实时样本（只可使用这些编号，优先 2025–2026 年）：
+${sourceLines.join('\n') || '（没有搜索到实时样本）'}
+
+必须完成：
+1. 输出 3–5 条 diff，绝对不能返回空数组；即使证据不足也标 disputed。
+2. 从旧正文中找最可能让人白跑、被拒、多花钱的具体说法：材料、条件、银行/机构名单、流程、时长、费用、结果承诺。
+3. 文章写于 2024 年或写“2024 年去办卡”只是经历时间，不代表攻略已过期；文中的材料、流程、银行名单仍要逐条核验。
+4. 每条 diff 必须包含：oldQuote（来自旧正文）、newQuote（综合样本，<=100字）、change（<=32字，用具体银行/账户/渠道/金额/日期/材料说明变化，不要抽象术语）、impact、action、claimType（absolute|scope|fact|experience）、usefulPart、severity（high|medium|low）、evidence（只能引用 L# 编号）、verdict（expired|disputed|valid）。
+5. 证据冲突、来源单一、只覆盖部分人群/领区或没有官方来源 → disputed；至少两条独立证据一致显示已变化 → expired；绝对化承诺默认 disputed。
+6. 只输出一个合法 JSON 对象，不要 Markdown 代码块，不要解释：
+{"summary":"一句话总评，<=80字","diffs":[{"oldQuote":"...","newQuote":"...","change":"...","impact":"...","action":"...","claimType":"fact","usefulPart":"","severity":"high","evidence":["L1","L2"],"verdict":"disputed"}],"checklist":["3-6条检查项"],"confidence":0.6}`
 }
 
 function normalize(parsed, input, sources) {
@@ -276,19 +420,29 @@ export async function analyzePage({ title, url, text }) {
     throw new Error('页面正文太短，无法分析。请打开一篇具体的回答/文章再试。')
   }
 
-  const query = cleanQuery(safeTitle, safeText)
+  const { base: query, queries } = buildQueries(safeTitle, safeText)
   if (!query) throw new Error('无法从页面提取搜索关键词')
 
-  const settled = await Promise.allSettled([
-    searchZhihu({ query, count: 6, sortBy: 'VoteUpCount:desc' }),
-    searchZhihu({ query, count: 6, sortBy: 'EditTime:desc' }),
-  ])
-  const results = settled
-    .filter((item) => item.status === 'fulfilled')
-    .map((item) => item.value)
-  const liveItems = mapLiveItems(results).filter(
-    (item) => !safeUrl || !item.Url || !item.Url.includes(safeUrl),
+  // 用「标题原词 + 年份/最新 + 高风险主题词」多路召回，再合并去重。
+  // 这样不会因为标题原词恰好只召回旧帖，就整批样本停留在 2024 年。
+  const tasks = []
+  queries.forEach((searchQuery, groupIndex) => {
+    for (const sortBy of ['VoteUpCount:desc', 'EditTime:desc']) {
+      tasks.push({ groupIndex, query: searchQuery, sortBy })
+    }
+  })
+  const settled = await Promise.allSettled(
+    tasks.map((task) => searchZhihu({ query: task.query, count: 6, sortBy: task.sortBy })),
   )
+  const groupLists = queries.map(() => [[], []])
+  settled.forEach((outcome, index) => {
+    if (outcome.status !== 'fulfilled') return
+    const task = tasks[index]
+    const slot = task.sortBy === 'EditTime:desc' ? 0 : 1
+    groupLists[task.groupIndex][slot] = outcome.value?.items || []
+  })
+
+  const liveItems = selectLiveItems(groupLists, safeUrl, 8)
   let sources = buildSources(liveItems)
 
   if (sources.length === 0) {
@@ -303,11 +457,10 @@ export async function analyzePage({ title, url, text }) {
           count: 6,
           sortBy: 'VoteUpCount:desc',
         })
-        sources = buildSources(
-          mapLiveItems([fallback]).filter(
-            (item) => !safeUrl || !item.Url || !item.Url.includes(safeUrl),
-          ),
-        )
+        const fallbackItems = (fallback.items || [])
+          .filter((item) => !isSamePage(item.Url, safeUrl))
+          .slice(0, 8)
+        sources = buildSources(fallbackItems)
       } catch {
         // Keep the empty source list; the prompt will mark findings as disputed.
       }
@@ -326,46 +479,65 @@ export async function analyzePage({ title, url, text }) {
     },
   ]
 
-  let response = await deepseekChat({ messages, json: true, temperature: 0.2 })
-  let parsed
+  let response = null
+  let parsed = null
   try {
-    parsed = extractJson(response.content)
-  } catch {
-    // 模型偶发空内容/非 JSON：降一点温度重试一次
     response = await deepseekChat({ messages, json: true, temperature: 0.1 })
     parsed = extractJson(response.content)
-  }
-
-  // 可执行攻略偶尔会被模型误判成“历史/自我标注”，返回空 diffs；空结果重试一次。
-  if (!Array.isArray(parsed?.diffs) || parsed.diffs.length === 0) {
-    const retryMessages = [
-      ...messages,
-      {
-        role: 'user',
-        content:
-          '上一次输出没有任何 diff。这篇页面包含可执行的攻略步骤、条件、数字、时限或结果承诺。请重新检查，至少输出 3 条时效性断言（证据不足也标 disputed），不要返回空 diffs。特别检查标题和正文中的“绝对化承诺/包过/一定/只要…就…”。',
-      },
-    ]
+  } catch {
     try {
-      const retryResponse = await deepseekChat({ messages: retryMessages, json: true, temperature: 0.1 })
-      const retryParsed = extractJson(retryResponse.content)
-      if (Array.isArray(retryParsed?.diffs) && retryParsed.diffs.length > 0) {
-        response = retryResponse
-        parsed = retryParsed
-      }
+      response = await deepseekChat({ messages, json: true, temperature: 0.1 })
+      parsed = extractJson(response.content)
     } catch {
-      // Keep the original empty result if the retry fails.
+      parsed = null
     }
   }
+
   const id = `an_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`
-  const result = normalize(parsed, {
-    id,
-    title: safeTitle,
-    url: safeUrl,
-    text: safeText,
-    query,
-    model: response.model,
-  }, sources)
+  const makeResult = (raw, model) =>
+    normalize(
+      raw,
+      {
+        id,
+        title: safeTitle,
+        url: safeUrl,
+        text: safeText,
+        query,
+        model,
+      },
+      sources,
+    )
+
+  let result = parsed && response ? makeResult(parsed, response.model) : null
+
+  // 可执行攻略偶尔会被模型误判成“历史/自我标注”或返回空 diffs；
+  // 用更短、更明确的恢复提示词重跑一次，避免给用户一个空洞结论。
+  if (!result || result.diffs.length === 0) {
+    try {
+      const recoveryResponse = await deepseekChat({
+        messages: [
+          {
+            role: 'user',
+            content: buildRecoveryPrompt({
+              title: safeTitle,
+              url: safeUrl,
+              text: safeText,
+              sources,
+            }),
+          },
+        ],
+        json: true,
+        temperature: 0.1,
+      })
+      const recoveryParsed = extractJson(recoveryResponse.content)
+      const recoveryResult = makeResult(recoveryParsed, recoveryResponse.model)
+      if (!result || recoveryResult.diffs.length > 0) result = recoveryResult
+    } catch {
+      // Keep the earlier parse if recovery fails.
+    }
+  }
+
+  if (!result) throw new Error('模型没有返回可解析的 JSON')
 
   if (analyses.size >= CACHE_MAX_ITEMS) {
     const oldest = analyses.keys().next().value

@@ -6,7 +6,7 @@ try {
 
 const ACCESS_SECRET = process.env.ZHIHU_ACCESS_SECRET || ''
 const BASE_URL = 'https://developer.zhihu.com'
-const CACHE_TTL_MS = 10 * 60 * 1000
+const CACHE_TTL_MS = 3 * 60 * 1000
 const CACHE_MAX_ITEMS = 100
 const cache = new Map()
 
