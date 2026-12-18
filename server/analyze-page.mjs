@@ -118,7 +118,7 @@ function isSamePage(itemUrl, pageUrl) {
 function buildQueries(title, text) {
   const base = cleanQuery(title, text)
   const year = currentYear()
-  const combined = `${title || ''} ${text || ''}`
+  const titleText = String(title || '')
   const queries = []
   const add = (value) => {
     const query = String(value || '').replace(/\s+/g, ' ').trim().slice(0, 60)
@@ -126,12 +126,17 @@ function buildQueries(title, text) {
   }
 
   // 高风险主题做查询扩展：只用页面标题容易召回旧帖/泛泛攻略，补上最新政策、费用和材料关键词。
-  if (/香港/.test(combined) && /(开户|港卡|汇丰|中银|银行)/.test(combined)) {
+  // 只按标题判定主题：正文提到“香港领事馆/中信银行”不应把美签文章带偏到香港开户查询。
+  const hkFinanceTitle = /(香港|港卡|汇丰|中银香港)/.test(titleText) && /(开户|港卡|汇丰|中银|银行|账户)/.test(titleText)
+  const jpVisaTitle = /日本/.test(titleText) && /签证/.test(titleText)
+  if (hkFinanceTitle) {
     add(`香港银行开户 ${year} 最新政策 汇丰 One 中银 管理费 1万 材料`)
     add(`汇丰 One 线下 停止 线上 开户 90天 激活 2026`)
-  } else if (/日本/.test(combined) && /签证/.test(combined)) {
+  } else if (jpVisaTitle) {
     add(`日本签证 ${year} 最新政策 在职证明 存款证明 流水 多次签 费用`)
     add(`日本签证 10年多次 费用 715 1430 指定代办 领区 2026`)
+  } else if (/日本/.test(titleText) && /(旅行|旅游|自由行|行程)/.test(titleText)) {
+    add(`日本旅游 ${year} 最新 签证 费用 流量卡 交通卡 Suica 现金`)
   }
 
   add(base)
@@ -413,6 +418,7 @@ function normalize(parsed, input, sources) {
 }
 
 export async function analyzePage({ title, url, text }) {
+  const startedAt = Date.now()
   const safeTitle = clip(cleanTitle(title), 160)
   const safeUrl = clip(url, 500)
   const safeText = clip(text, 6000)
@@ -479,18 +485,13 @@ export async function analyzePage({ title, url, text }) {
     },
   ]
 
-  let response = null
+  // 请求超时/网络错误不再叠加第二次 60 秒调用，否则会超过客户端/隧道超时。
+  const response = await deepseekChat({ messages, json: true, temperature: 0.1 })
   let parsed = null
   try {
-    response = await deepseekChat({ messages, json: true, temperature: 0.1 })
     parsed = extractJson(response.content)
   } catch {
-    try {
-      response = await deepseekChat({ messages, json: true, temperature: 0.1 })
-      parsed = extractJson(response.content)
-    } catch {
-      parsed = null
-    }
+    parsed = null
   }
 
   const id = `an_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`
@@ -511,29 +512,34 @@ export async function analyzePage({ title, url, text }) {
   let result = parsed && response ? makeResult(parsed, response.model) : null
 
   // 可执行攻略偶尔会被模型误判成“历史/自我标注”或返回空 diffs；
-  // 用更短、更明确的恢复提示词重跑一次，避免给用户一个空洞结论。
+  // 用更短、更明确的恢复提示词重跑；若仍为空，在总时长预算内再试一次不同温度。
   if (!result || result.diffs.length === 0) {
-    try {
-      const recoveryResponse = await deepseekChat({
-        messages: [
-          {
-            role: 'user',
-            content: buildRecoveryPrompt({
-              title: safeTitle,
-              url: safeUrl,
-              text: safeText,
-              sources,
-            }),
-          },
-        ],
-        json: true,
-        temperature: 0.1,
-      })
-      const recoveryParsed = extractJson(recoveryResponse.content)
-      const recoveryResult = makeResult(recoveryParsed, recoveryResponse.model)
-      if (!result || recoveryResult.diffs.length > 0) result = recoveryResult
-    } catch {
-      // Keep the earlier parse if recovery fails.
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      if (attempt > 0 && Date.now() - startedAt > 65000) break
+      try {
+        const recoveryResponse = await deepseekChat({
+          messages: [
+            {
+              role: 'user',
+              content: buildRecoveryPrompt({
+                title: safeTitle,
+                url: safeUrl,
+                text: safeText,
+                sources,
+              }),
+            },
+          ],
+          json: true,
+          temperature: attempt === 0 ? 0.1 : 0.3,
+          timeoutMs: attempt === 0 ? 45000 : 35000,
+        })
+        const recoveryParsed = extractJson(recoveryResponse.content)
+        const recoveryResult = makeResult(recoveryParsed, recoveryResponse.model)
+        if (!result || recoveryResult.diffs.length > 0) result = recoveryResult
+        if (recoveryResult.diffs.length > 0) break
+      } catch {
+        // Try the next recovery attempt if time budget allows.
+      }
     }
   }
 
