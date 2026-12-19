@@ -80,18 +80,26 @@ function Stop-Ngrok {
   Get-Process ngrok -ErrorAction SilentlyContinue | ForEach-Object {
     Stop-Process -Id $_.Id -Force -ErrorAction SilentlyContinue
   }
+  for ($i = 0; $i -lt 10; $i++) {
+    if (@(Get-Process ngrok -ErrorAction SilentlyContinue).Count -eq 0) { break }
+    Start-Sleep -Milliseconds 500
+  }
 }
 
 function Start-Ngrok {
   Stop-Ngrok
-  Start-Sleep -Milliseconds 600
+  # give ngrok's endpoint session a moment to release before reconnecting with the same reserved URL
+  Start-Sleep -Seconds 2
   Write-DemoLog 'starting ngrok tunnel'
-  Start-Process -FilePath $ngrok -ArgumentList "http 5175 --url=$publicUrl --log=stdout" -WindowStyle Hidden | Out-Null
+  Start-Process -FilePath $ngrok -ArgumentList "http 5175 --url=$publicUrl --log=stdout" -WindowStyle Hidden `
+    -RedirectStandardOutput (Join-Path $logDir 'demo-ngrok.out.log') `
+    -RedirectStandardError (Join-Path $logDir 'demo-ngrok.err.log') | Out-Null
 }
 
 Write-DemoLog 'supervisor started'
 $lastPreviewStart = [datetime]::MinValue
 $lastNgrokStart = [datetime]::MinValue
+$firstPublicFail = $null
 
 while ($true) {
   $localOk = Test-LocalHealth
@@ -117,21 +125,29 @@ while ($true) {
     $publicOk = Test-PublicHealth
     $ngrokCount = @(Get-Process ngrok -ErrorAction SilentlyContinue).Count
     $sinceNgrok = ((Get-Date) - $lastNgrokStart).TotalSeconds
+    if ($publicOk) {
+      $firstPublicFail = $null
+    } elseif (-not $firstPublicFail) {
+      $firstPublicFail = Get-Date
+    }
 
     if ($ngrokCount -gt 1) {
       $lastNgrokStart = Get-Date
+      $firstPublicFail = $null
       Write-DemoLog "found $ngrokCount ngrok processes; restarting cleanly"
       Start-Ngrok
-    } elseif ($ngrokCount -eq 0 -and $sinceNgrok -gt 15) {
+    } elseif ($ngrokCount -eq 0 -and $sinceNgrok -gt 12) {
       $lastNgrokStart = Get-Date
+      $firstPublicFail = $null
       Write-DemoLog 'ngrok process missing; starting ngrok'
       Start-Ngrok
-    } elseif (-not $publicOk -and $sinceNgrok -gt 20) {
+    } elseif (-not $publicOk -and $firstPublicFail -and ((Get-Date) - $firstPublicFail).TotalSeconds -gt 30 -and $sinceNgrok -gt 16) {
       $lastNgrokStart = Get-Date
-      Write-DemoLog 'public health failed; restarting ngrok'
+      $firstPublicFail = $null
+      Write-DemoLog 'public health failed for 30s; restarting ngrok'
       Start-Ngrok
     }
   }
 
-  Start-Sleep -Seconds 6
+  Start-Sleep -Seconds 4
 }
