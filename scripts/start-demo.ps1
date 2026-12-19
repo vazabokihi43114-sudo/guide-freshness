@@ -1,8 +1,11 @@
 $root = 'C:\Users\hp\tansuo\guide-freshness'
 Set-Location $root
-$log = Join-Path $env:TEMP 'opencode\demo-autostart.log'
-$npm = 'C:\Program Files\nodejs\npm.cmd'
+$logDir = Join-Path $env:TEMP 'opencode'
+New-Item -ItemType Directory -Force -Path $logDir | Out-Null
+$log = Join-Path $logDir 'demo-autostart.log'
+$node = 'C:\Program Files\nodejs\node.exe'
 $ngrok = 'C:\Users\hp\AppData\Local\Microsoft\WindowsApps\ngrok.exe'
+$publicUrl = 'https://espresso-monday-resize.ngrok-free.dev'
 
 $mutex = New-Object System.Threading.Mutex($false, 'Local\GuideFreshDemo')
 if (-not $mutex.WaitOne(0)) {
@@ -14,33 +17,121 @@ function Write-DemoLog([string]$message) {
   Add-Content -Path $log -Value $line -ErrorAction SilentlyContinue
 }
 
-Write-DemoLog 'autostart loop started'
+# Keep Windows from sleeping while the supervisor is running (lid close still sleeps).
+try {
+  Add-Type -TypeDefinition @'
+using System.Runtime.InteropServices;
+public static class GuideFreshPower {
+  [DllImport("kernel32.dll", SetLastError = true)]
+  public static extern uint SetThreadExecutionState(uint esFlags);
+}
+'@ -ErrorAction SilentlyContinue
+  [GuideFreshPower]::SetThreadExecutionState(0x80000001) | Out-Null
+} catch {
+}
+
+function Test-LocalHealth {
+  try {
+    $r = Invoke-WebRequest -UseBasicParsing -Uri 'http://127.0.0.1:5175/api/zhihu/health' -TimeoutSec 5
+    return ($r.StatusCode -eq 200 -and $r.Content -match '"ok"\s*:\s*true')
+  } catch {
+    return $false
+  }
+}
+
+function Test-PublicHealth {
+  try {
+    $r = Invoke-WebRequest -UseBasicParsing -Uri "$publicUrl/api/zhihu/health" -Headers @{'ngrok-skip-browser-warning'='true'} -TimeoutSec 8
+    return ($r.StatusCode -eq 200 -and $r.Content -match '"ok"\s*:\s*true')
+  } catch {
+    return $false
+  }
+}
+
+function Stop-Preview {
+  try {
+    Get-NetTCPConnection -LocalPort 5175 -State Listen -ErrorAction SilentlyContinue | ForEach-Object {
+      Stop-Process -Id $_.OwningProcess -Force -ErrorAction SilentlyContinue
+    }
+  } catch {
+  }
+  try {
+    Get-CimInstance Win32_Process -Filter "Name = 'node.exe'" | Where-Object {
+      $_.CommandLine -match 'vite' -and $_.CommandLine -match 'preview' -and $_.CommandLine -match '5175'
+    } | ForEach-Object {
+      Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue
+    }
+  } catch {
+  }
+}
+
+function Start-Preview {
+  Stop-Preview
+  Start-Sleep -Milliseconds 800
+  Write-DemoLog 'starting vite preview on 5175'
+  Start-Process -FilePath $node `
+    -ArgumentList 'node_modules/vite/bin/vite.js','preview','--host','127.0.0.1','--port','5175','--strictPort' `
+    -WorkingDirectory $root -WindowStyle Hidden `
+    -RedirectStandardOutput (Join-Path $logDir 'demo-preview.out.log') `
+    -RedirectStandardError (Join-Path $logDir 'demo-preview.err.log') | Out-Null
+}
+
+function Stop-Ngrok {
+  Get-Process ngrok -ErrorAction SilentlyContinue | ForEach-Object {
+    Stop-Process -Id $_.Id -Force -ErrorAction SilentlyContinue
+  }
+}
+
+function Start-Ngrok {
+  Stop-Ngrok
+  Start-Sleep -Milliseconds 600
+  Write-DemoLog 'starting ngrok tunnel'
+  Start-Process -FilePath $ngrok -ArgumentList "http 5175 --url=$publicUrl --log=stdout" -WindowStyle Hidden | Out-Null
+}
+
+Write-DemoLog 'supervisor started'
 $lastPreviewStart = [datetime]::MinValue
 $lastNgrokStart = [datetime]::MinValue
 
 while ($true) {
-  $preview = Get-NetTCPConnection -LocalPort 5175 -State Listen -ErrorAction SilentlyContinue
-  if (-not $preview -and ((Get-Date) - $lastPreviewStart).TotalSeconds -gt 30) {
-    $lastPreviewStart = Get-Date
-    Write-DemoLog 'preview not running; starting'
-    Start-Process -FilePath $npm `
-      -ArgumentList 'run','preview','--','--host','127.0.0.1','--port','5175' `
-      -WorkingDirectory $root -WindowStyle Hidden
+  $localOk = Test-LocalHealth
+  if (-not $localOk) {
+    $listening = Get-NetTCPConnection -LocalPort 5175 -State Listen -ErrorAction SilentlyContinue
+    $sincePreview = ((Get-Date) - $lastPreviewStart).TotalSeconds
+    if (-not $listening -or $sincePreview -gt 10) {
+      $lastPreviewStart = Get-Date
+      Write-DemoLog 'local health failed; restarting preview'
+      Start-Preview
+      for ($i = 0; $i -lt 8; $i++) {
+        Start-Sleep -Seconds 1
+        if (Test-LocalHealth) {
+          $localOk = $true
+          break
+        }
+      }
+      Write-DemoLog "preview health after restart: $localOk"
+    }
   }
 
-  $ngrokRunning = $false
-  try {
-    Invoke-RestMethod 'http://127.0.0.1:4040/api/tunnels' -TimeoutSec 3 | Out-Null
-    $ngrokRunning = $true
-  } catch {
-    $ngrokRunning = $false
+  if ($localOk) {
+    $publicOk = Test-PublicHealth
+    $ngrokCount = @(Get-Process ngrok -ErrorAction SilentlyContinue).Count
+    $sinceNgrok = ((Get-Date) - $lastNgrokStart).TotalSeconds
+
+    if ($ngrokCount -gt 1) {
+      $lastNgrokStart = Get-Date
+      Write-DemoLog "found $ngrokCount ngrok processes; restarting cleanly"
+      Start-Ngrok
+    } elseif ($ngrokCount -eq 0 -and $sinceNgrok -gt 15) {
+      $lastNgrokStart = Get-Date
+      Write-DemoLog 'ngrok process missing; starting ngrok'
+      Start-Ngrok
+    } elseif (-not $publicOk -and $sinceNgrok -gt 20) {
+      $lastNgrokStart = Get-Date
+      Write-DemoLog 'public health failed; restarting ngrok'
+      Start-Ngrok
+    }
   }
 
-  if (-not $ngrokRunning -and ((Get-Date) - $lastNgrokStart).TotalSeconds -gt 20) {
-    $lastNgrokStart = Get-Date
-    Write-DemoLog 'ngrok not running; starting'
-    Start-Process -FilePath $ngrok -ArgumentList 'http','5175','--log=stdout' -WindowStyle Hidden
-  }
-
-  Start-Sleep -Seconds 10
+  Start-Sleep -Seconds 6
 }
